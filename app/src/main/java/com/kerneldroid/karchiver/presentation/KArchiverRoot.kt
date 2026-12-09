@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.defaultMinSize
@@ -534,15 +535,23 @@ private fun FloatingExpressiveBar(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Floating bar: its own rounded elevated container, content scrolls behind it.
+    // Floating bar: frosted-glass (acrylic) capsule — translucent container + hairline
+    // highlight + shadow. Approximates backdrop blur with zero extra render passes,
+    // so it stays smooth on low-end devices and on all API levels (real backdrop
+    // blur requires API 31+ and double rendering, which is not "optimized").
     Surface(
         modifier = modifier
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                shape = RoundedCornerShape(28.dp)
+            ),
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 3.dp,
-        shadowElevation = 8.dp
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.80f),
+        tonalElevation = 0.dp,
+        shadowElevation = 12.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
