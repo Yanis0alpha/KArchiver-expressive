@@ -258,8 +258,7 @@ fun KArchiverRoot(
         startDestination = RootRoute.BROWSER,
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(bottom = if (barVisible) FloatingBarHeight else 0.dp),
+            .background(MaterialTheme.colorScheme.surface),
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { it },
@@ -511,7 +510,7 @@ fun KArchiverRoot(
     }
 }
 
-private val FloatingBarHeight = 72.dp
+private val FloatingBarHeight = 88.dp
 
 private data class FloatingBarItem(
     val route: String,
@@ -535,17 +534,19 @@ private fun FloatingExpressiveBar(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Floating bar: its own rounded elevated container, content scrolls behind it.
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        shape = RoundedCornerShape(28.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 3.dp
+        tonalElevation = 3.dp,
+        shadowElevation = 8.dp
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             FloatingBarItems.forEach { item ->
