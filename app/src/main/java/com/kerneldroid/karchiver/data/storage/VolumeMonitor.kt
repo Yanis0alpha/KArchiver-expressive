@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.usb.UsbManager
+import android.os.Build
 import android.os.storage.StorageManager
 import android.os.storage.StorageVolume
 import androidx.core.content.ContextCompat
@@ -51,30 +52,34 @@ class VolumeMonitor(
         try {
             val manager = try {
                 appContext.getSystemService(StorageManager::class.java)
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
                 null
             }
             storageManager = manager
-            if (manager != null) {
+            // StorageManager.StorageVolumeCallback (and the Executor overload of
+            // registerStorageVolumeCallback) only exist on API 30+. On older
+            // devices the class reference itself throws NoClassDefFoundError,
+            // which is an Error and is NOT caught by "catch (_: Exception)".
+            if (manager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 try {
                     val executor = ContextCompat.getMainExecutor(appContext)
                     val volumeCallback = object : StorageManager.StorageVolumeCallback() {
                         override fun onStateChanged(volume: StorageVolume) {
                             try {
                                 scheduleReload()
-                            } catch (_: Exception) {
+                            } catch (_: Throwable) {
                             }
                         }
                     }
                     callback = volumeCallback
                     try {
                         manager.registerStorageVolumeCallback(executor, volumeCallback)
-                    } catch (_: Exception) {
+                    } catch (_: Throwable) {
                     }
-                } catch (_: Exception) {
+                } catch (_: Throwable) {
                 }
             }
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
         }
         try {
             val receiver = object : BroadcastReceiver() {
@@ -134,13 +139,13 @@ class VolumeMonitor(
         try {
             val manager = storageManager
             val volumeCallback = callback
-            if (manager != null && volumeCallback != null) {
+            if (manager != null && volumeCallback != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 try {
                     manager.unregisterStorageVolumeCallback(volumeCallback)
-                } catch (_: Exception) {
+                } catch (_: Throwable) {
                 }
             }
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
         }
         storageManager = null
         callback = null
