@@ -39,6 +39,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Contrast
@@ -359,6 +360,13 @@ fun SettingsAppearanceScreen(
                     Switch(
                         checked = settings.dynamicColor,
                         enabled = supportsDynamic,
+                        thumbContent = {
+                            Icon(
+                                imageVector = if (settings.dynamicColor) Icons.Filled.Check else Icons.Filled.Close,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
                         onCheckedChange = { checked ->
                             haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)
                             scope.launch {
@@ -1153,7 +1161,14 @@ private fun StorageSection(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Switch(
                             checked = volumeId in forcedSaf,
-                            onCheckedChange = { onSetForceSaf(volumeId, it) }
+                            onCheckedChange = { onSetForceSaf(volumeId, it) },
+                            thumbContent = {
+                                Icon(
+                                    imageVector = if (volumeId in forcedSaf) Icons.Filled.Check else Icons.Filled.Close,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         )
                         TextButton(onClick = { onForgetGrant(volumeId) }) { Text(stringResource(R.string.settings_forget)) }
                     }
@@ -1222,7 +1237,17 @@ private fun SettingSwitch(
         ),
         supportingContent = { Text(subtitle) },
         trailingContent = {
-            Switch(checked = checked, onCheckedChange = onCheckedChange)
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                thumbContent = {
+                    Icon(
+                        imageVector = if (checked) Icons.Filled.Check else Icons.Filled.Close,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            )
         },
         interactionSource = interactionSource,
         onLongClick = onLongClick

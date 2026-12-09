@@ -510,7 +510,7 @@ fun KArchiverRoot(
     }
 }
 
-private val FloatingBarHeight = 88.dp
+internal val FloatingBarHeight = 88.dp
 
 private data class FloatingBarItem(
     val route: String,

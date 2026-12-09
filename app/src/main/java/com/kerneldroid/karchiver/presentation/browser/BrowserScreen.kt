@@ -79,6 +79,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kerneldroid.karchiver.presentation.FloatingBarHeight
 import com.kerneldroid.karchiver.R
 import com.kerneldroid.karchiver.data.CompressFormat
 import com.kerneldroid.karchiver.data.ConflictPolicy
@@ -319,11 +320,13 @@ fun BrowserScreen(
 
     RoundedTopScaffold(
         barLifted = barLifted,
-        snackbarHost = { SnackbarHost(snackbar, Modifier.navigationBarsPadding()) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = FloatingBarHeight - 12.dp).navigationBarsPadding()) },
         floatingActionButton = {
             if (!searchActive && !state.isSelectionMode && vm.clipboard == null) {
                 Column(
-                    modifier = Modifier.navigationBarsPadding(),
+                    modifier = Modifier
+                        .padding(bottom = FloatingBarHeight - 12.dp)
+                        .navigationBarsPadding(),
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -568,7 +571,7 @@ fun BrowserScreen(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .navigationBarsPadding()
-                        .padding(start = 16.dp, bottom = 16.dp),
+                        .padding(start = 16.dp, bottom = FloatingBarHeight),
                     visible = !state.isSelectionMode && vm.clipboard != null,
                     count = vm.clipboard?.first?.size ?: 0,
                     onPaste = {
@@ -1348,8 +1351,12 @@ private fun BrowserTopBar(
                     }
                 }
             }
-            IconButton(onClick = onToggleSearch) { Icon(Icons.Filled.Search, stringResource(R.string.action_search)) }
-            IconButton(onClick = onOpenSort) { Icon(Icons.Filled.SortByAlpha, stringResource(R.string.browser_sort_and_view)) }
+            ExpressiveButtonGroup(
+                items = listOf(
+                    ExpressiveButtonGroupItem(Icons.Filled.Search, stringResource(R.string.action_search), onToggleSearch),
+                    ExpressiveButtonGroupItem(Icons.Filled.SortByAlpha, stringResource(R.string.browser_sort_and_view), onOpenSort)
+                )
+            )
         }
     )
 }
@@ -1939,6 +1946,53 @@ private fun FileGridCard(
     }
 }
 
+private data class ExpressiveButtonGroupItem(
+    val icon: ImageVector,
+    val contentDescription: String,
+    val onClick: () -> Unit,
+    val tint: Color? = null,
+    val containerColor: Color? = null
+)
+
+// Connected round icon button group (Material 3 Expressive style):
+// squared inner corners, fully round outer corners.
+@Composable
+private fun ExpressiveButtonGroup(
+    items: List<ExpressiveButtonGroupItem>,
+    modifier: Modifier = Modifier
+) {
+    if (items.isEmpty()) return
+    Row(
+        modifier = modifier.height(40.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        items.forEachIndexed { index, item ->
+            val first = index == 0
+            val last = index == items.lastIndex
+            val shape = RoundedCornerShape(
+                topStart = if (first) 20.dp else 6.dp,
+                bottomStart = if (first) 20.dp else 6.dp,
+                topEnd = if (last) 20.dp else 6.dp,
+                bottomEnd = if (last) 20.dp else 6.dp
+            )
+            Surface(
+                modifier = Modifier.fillMaxHeight().width(44.dp),
+                shape = shape,
+                color = item.containerColor ?: MaterialTheme.colorScheme.surfaceContainerHighest
+            ) {
+                IconButton(onClick = item.onClick, modifier = Modifier.fillMaxSize()) {
+                    Icon(
+                        item.icon,
+                        item.contentDescription,
+                        tint = item.tint ?: MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun SelectionBottomBar(
     modifier: Modifier = Modifier,
@@ -1958,46 +2012,46 @@ internal fun SelectionBottomBar(
         enter = slideInVertically(initialOffsetY = { it / 2 }) + fadeIn(),
         exit = slideOutVertically(targetOffsetY = { it / 2 }) + fadeOut()
     ) {
-        HorizontalFloatingToolbar(
-            expanded = true,
-            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-                toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                toolbarContentColor = MaterialTheme.colorScheme.onSurface
-            ),
-            expandedShadowElevation = 6.dp,
-            collapsedShadowElevation = 6.dp,
-            content = {
-                IconButton(onClick = onCopy) { Icon(Icons.Filled.ContentCopy, stringResource(R.string.action_copy)) }
-                IconButton(onClick = onCut) { Icon(Icons.Filled.ContentCut, stringResource(R.string.action_cut)) }
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Filled.Delete, stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
-                }
-                IconButton(onClick = onCompress) { Icon(Icons.Filled.Archive, stringResource(R.string.action_compress)) }
-            },
-            trailingContent = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (canExtract) {
-                        FilledTonalIconButton(
-                            onClick = onExtract,
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        Surface(
+            shape = RoundedCornerShape(26.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 3.dp,
+            shadowElevation = 6.dp
+        ) {
+            Row(
+                modifier = Modifier.padding(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                ExpressiveButtonGroup(
+                    items = buildList {
+                        add(ExpressiveButtonGroupItem(Icons.Filled.ContentCopy, stringResource(R.string.action_copy), onCopy))
+                        add(ExpressiveButtonGroupItem(Icons.Filled.ContentCut, stringResource(R.string.action_cut), onCut))
+                        add(ExpressiveButtonGroupItem(Icons.Filled.Delete, stringResource(R.string.action_delete), onDelete, tint = MaterialTheme.colorScheme.error))
+                        add(ExpressiveButtonGroupItem(Icons.Filled.Archive, stringResource(R.string.action_compress), onCompress))
+                        if (canExtract) {
+                            add(
+                                ExpressiveButtonGroupItem(
+                                    Icons.Filled.FolderOpen,
+                                    stringResource(R.string.action_extract),
+                                    onExtract,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                                )
                             )
-                        ) {
-                            Icon(Icons.Filled.FolderOpen, stringResource(R.string.action_extract))
                         }
                     }
-                    if (onOpenOverflow != null) {
-                        Box {
-                            IconButton(onClick = onOpenOverflow) {
-                                Icon(Icons.Filled.MoreVert, stringResource(R.string.browser_more_actions))
-                            }
-                            overflowContent?.invoke()
+                )
+                if (onOpenOverflow != null) {
+                    Box {
+                        IconButton(onClick = onOpenOverflow) {
+                            Icon(Icons.Filled.MoreVert, stringResource(R.string.browser_more_actions))
                         }
+                        overflowContent?.invoke()
                     }
                 }
             }
-        )
+        }
     }
 }
 
