@@ -62,6 +62,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import com.kerneldroid.karchiver.R
 import com.kerneldroid.karchiver.data.AppSettings
 import com.kerneldroid.karchiver.data.NativeFallback
@@ -112,6 +118,7 @@ fun KArchiverRoot(
     val vm: BrowserViewModel = viewModel()
     val browserState by vm.state.collectAsStateWithLifecycle()
     val nativeFallbackActive by NativeFallback.active.collectAsStateWithLifecycle()
+    val hazeState = rememberHazeState()
     val navController = rememberNavController()
     val motionScheme = MaterialTheme.motionScheme
     val recents by settingsRepo.recentFolders.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -259,7 +266,8 @@ fun KArchiverRoot(
         startDestination = RootRoute.BROWSER,
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
+            .background(MaterialTheme.colorScheme.surface)
+            .hazeSource(state = hazeState),
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { it },
@@ -535,21 +543,36 @@ private fun FloatingExpressiveBar(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Floating bar: frosted-glass (acrylic) capsule — translucent container + hairline
-    // highlight + shadow. Approximates backdrop blur with zero extra render passes,
-    // so it stays smooth on low-end devices and on all API levels (real backdrop
-    // blur requires API 31+ and double rendering, which is not "optimized").
+    // Floating bar: real backdrop blur (Haze). GPU RenderEffect on Android 12+,
+    // experimental CPU blur enabled on older releases, frosted tint on top.
+    val hazeStyle = HazeBlurStyle {
+        blurEnabled(true)
+        blurRadius(20.dp)
+        noiseFactor(0f)
+        backgroundColor(Color.Transparent)
+        colorEffects(
+            listOf(HazeColorEffect.tint(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f)))
+        )
+        fallbackColorEffect(
+            HazeColorEffect.tint(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.80f))
+        )
+    }
     Surface(
         modifier = modifier
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .hazeBlur(
+                input = HazeInput.Backdrop(hazeState),
+                style = hazeStyle
+            )
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
                 shape = RoundedCornerShape(28.dp)
             ),
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.80f),
+        color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = 12.dp
     ) {
