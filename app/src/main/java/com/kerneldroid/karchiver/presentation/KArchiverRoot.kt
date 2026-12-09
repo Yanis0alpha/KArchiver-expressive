@@ -3,7 +3,7 @@
 package com.kerneldroid.karchiver.presentation
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -11,6 +11,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -257,8 +258,7 @@ fun KArchiverRoot(
         startDestination = RootRoute.BROWSER,
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(bottom = if (barVisible) FloatingBarHeight else 0.dp),
+            .background(MaterialTheme.colorScheme.surface),
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { it },
@@ -510,7 +510,7 @@ fun KArchiverRoot(
     }
 }
 
-private val FloatingBarHeight = 84.dp
+private val FloatingBarHeight = 76.dp
 
 private data class FloatingBarItem(
     val route: String,
@@ -525,38 +525,30 @@ private val FloatingBarItems = listOf(
     FloatingBarItem(RootRoute.SETTINGS, R.string.library_drawer_settings, Icons.Filled.Settings)
 )
 
+// Material 3 Expressive style floating navigation: no container, transparent so the
+// content scrolls behind it. The active destination expands a secondaryContainer pill
+// to reveal its icon + label; inactive destinations stay icon-only.
 @Composable
 private fun FloatingExpressiveBar(
     currentRoute: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val motionScheme = MaterialTheme.motionScheme
-    Surface(
+    Row(
         modifier = modifier
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 4.dp,
-        shadowElevation = 8.dp
+            .padding(bottom = 12.dp, start = 12.dp, end = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            FloatingBarItems.forEach { item ->
-                val selected = currentRoute == item.route ||
-                    (item.route == RootRoute.SETTINGS && currentRoute?.startsWith("${RootRoute.SETTINGS}/") == true)
-                FloatingExpressiveBarItem(
-                    item = item,
-                    selected = selected,
-                    motionScheme = motionScheme,
-                    onSelect = onSelect
-                )
-            }
+        FloatingBarItems.forEach { item ->
+            val selected = currentRoute == item.route ||
+                (item.route == RootRoute.SETTINGS && currentRoute?.startsWith("${RootRoute.SETTINGS}/") == true)
+            FloatingExpressiveBarItem(
+                item = item,
+                selected = selected,
+                onSelect = onSelect
+            )
         }
     }
 }
@@ -565,14 +557,9 @@ private fun FloatingExpressiveBar(
 private fun FloatingExpressiveBarItem(
     item: FloatingBarItem,
     selected: Boolean,
-    motionScheme: androidx.compose.material3.MotionScheme,
     onSelect: (String) -> Unit
 ) {
-    val indicatorWidth by animateDpAsState(
-        targetValue = if (selected) 64.dp else 40.dp,
-        animationSpec = motionScheme.defaultSpatialSpec(),
-        label = "indicatorWidth"
-    )
+    val motionScheme = MaterialTheme.motionScheme
     val indicatorColor by animateColorAsState(
         targetValue = if (selected) {
             MaterialTheme.colorScheme.secondaryContainer
@@ -586,48 +573,42 @@ private fun FloatingExpressiveBarItem(
         targetValue = if (selected) {
             MaterialTheme.colorScheme.onSecondaryContainer
         } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
+            MaterialTheme.colorScheme.onSurface
         },
         animationSpec = motionScheme.fastEffectsSpec(),
         label = "iconTint"
     )
-    val labelColor by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.onSurface
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        animationSpec = motionScheme.fastEffectsSpec(),
-        label = "labelColor"
-    )
-    Column(
+    Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .height(52.dp)
+            .defaultMinSize(minWidth = 52.dp)
+            .animateContentSize(animationSpec = motionScheme.defaultSpatialSpec())
+            .clip(RoundedCornerShape(26.dp))
+            .background(indicatorColor)
             .clickable { onSelect(item.route) }
-            .padding(horizontal = 4.dp, vertical = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .height(32.dp)
-                .width(indicatorWidth)
-                .clip(RoundedCornerShape(16.dp))
-                .background(indicatorColor),
-            contentAlignment = Alignment.Center
+        Icon(
+            imageVector = item.icon,
+            contentDescription = stringResource(item.titleRes),
+            tint = iconTint,
+            modifier = Modifier.size(24.dp)
+        )
+        androidx.compose.animation.AnimatedVisibility(
+            visible = selected,
+            enter = androidx.compose.animation.fadeIn(animationSpec = motionScheme.fastEffectsSpec()) +
+                androidx.compose.animation.expandHorizontally(animationSpec = motionScheme.defaultSpatialSpec()),
+            exit = androidx.compose.animation.fadeOut(animationSpec = motionScheme.fastEffectsSpec()) +
+                androidx.compose.animation.shrinkHorizontally(animationSpec = motionScheme.defaultSpatialSpec())
         ) {
-            Icon(
-                imageVector = item.icon,
-                contentDescription = stringResource(item.titleRes),
-                tint = iconTint,
-                modifier = Modifier.size(22.dp)
+            Text(
+                text = stringResource(item.titleRes),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                maxLines = 1
             )
         }
-        Text(
-            text = stringResource(item.titleRes),
-            style = MaterialTheme.typography.labelMedium,
-            color = labelColor,
-            maxLines = 1,
-            modifier = Modifier.padding(top = 2.dp)
-        )
     }
 }
