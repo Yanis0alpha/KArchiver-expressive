@@ -2,64 +2,41 @@
 
 package com.kerneldroid.karchiver.presentation
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DrawerDefaults
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -68,17 +45,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -88,24 +62,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.kerneldroid.karchiver.R
 import com.kerneldroid.karchiver.data.AppSettings
-import com.kerneldroid.karchiver.data.DEFAULT_DRAWER_TABS
 import com.kerneldroid.karchiver.data.NativeFallback
 import com.kerneldroid.karchiver.data.SettingsRepository
-import com.kerneldroid.karchiver.data.VolumeStats
-import com.kerneldroid.karchiver.data.formatBytes
 import com.kerneldroid.karchiver.data.history.HistoryEntry
-import com.kerneldroid.karchiver.data.insertDrawerTab
-import com.kerneldroid.karchiver.data.loadVolumeStats
-import com.kerneldroid.karchiver.data.storage.AppVolume
-import com.kerneldroid.karchiver.data.storage.VolumeKind
 import com.kerneldroid.karchiver.presentation.browser.BrowserScreen
 import com.kerneldroid.karchiver.presentation.browser.BrowserViewModel
 import com.kerneldroid.karchiver.presentation.browser.SearchSettings
 import com.kerneldroid.karchiver.presentation.browser.ViewMode
-import com.kerneldroid.karchiver.presentation.components.CustomNavigationDrawerItem
-import com.kerneldroid.karchiver.presentation.components.DrawerTabsTutorialDialog
 import com.kerneldroid.karchiver.presentation.components.NativeFallbackDialog
-import com.kerneldroid.karchiver.presentation.components.ReorderableColumn
 import com.kerneldroid.karchiver.presentation.history.HistoryScreen
 import com.kerneldroid.karchiver.presentation.home.HomeScreen
 import com.kerneldroid.karchiver.presentation.processes.ProcessesScreen
@@ -121,10 +85,7 @@ import com.kerneldroid.karchiver.presentation.settings.SettingsSearchScreen
 import com.kerneldroid.karchiver.presentation.settings.SettingsStorageScreen
 import com.kerneldroid.karchiver.presentation.trash.TrashScreen
 import java.io.File
-import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private object RootRoute {
     const val BROWSER = "browser"
@@ -134,97 +95,6 @@ private object RootRoute {
     const val TRASH = "trash"
     const val SETTINGS = "settings"
     const val PROCESSES = "processes"
-}
-
-private val DrawerSheetWidth = 280.dp
-private val DeviceUsageBarWidth = 168.dp
-private val DrawerTabHeight = 56.dp
-private val DrawerTabSpacing = 4.dp
-
-private enum class DrawerTab(
-    val id: String,
-    val route: String,
-    val titleRes: Int,
-    val icon: ImageVector,
-    val mandatory: Boolean = false
-) {
-    FILES("files", RootRoute.BROWSER, R.string.library_drawer_files, Icons.Filled.Folder, mandatory = true),
-    HOME("home", RootRoute.HOME, R.string.library_drawer_home, Icons.Filled.Home),
-    RECENTS("recents", RootRoute.RECENTS, R.string.library_drawer_recents, Icons.Filled.Schedule),
-    HISTORY("history", RootRoute.HISTORY, R.string.library_drawer_history, Icons.Filled.History),
-    TRASH("trash", RootRoute.TRASH, R.string.library_drawer_trash, Icons.Filled.Delete),
-    PROCESSES("processes", RootRoute.PROCESSES, R.string.library_drawer_processes, Icons.Filled.Memory),
-    SETTINGS("settings", RootRoute.SETTINGS, R.string.library_drawer_settings, Icons.Filled.Settings, mandatory = true);
-
-    companion object {
-        fun fromId(id: String): DrawerTab? = entries.firstOrNull { it.id == id }
-    }
-}
-
-
-private fun normalizeDrawerTabs(order: List<String>): List<DrawerTab> {
-    val parsed = order.mapNotNull { DrawerTab.fromId(it) }.toMutableList()
-    if (parsed.none { it == DrawerTab.FILES }) parsed.add(0, DrawerTab.FILES)
-    if (parsed.none { it == DrawerTab.SETTINGS }) parsed.add(DrawerTab.SETTINGS)
-    return parsed
-}
-
-@Composable
-private fun DrawerSectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 28.dp, top = 12.dp, bottom = 4.dp)
-    )
-}
-
-@Composable
-private fun DeviceDrawerRow(
-    volume: AppVolume,
-    usedBytes: Long?,
-    totalBytes: Long?,
-    onClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(horizontal = 28.dp, vertical = 8.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Icon(
-                if (volume.isPrimary) Icons.Filled.Smartphone
-                else if (volume.kind == VolumeKind.USB) Icons.Filled.Usb
-                else Icons.Filled.SdStorage,
-                null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = volume.label,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        if (usedBytes != null && totalBytes != null && totalBytes > 0) {
-            Text(
-                text = stringResource(R.string.library_drawer_usage, formatBytes(usedBytes), formatBytes(totalBytes)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 6.dp)
-            )
-            LinearProgressIndicator(
-                progress = { (usedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f) },
-                modifier = Modifier.width(DeviceUsageBarWidth).padding(top = 4.dp)
-            )
-        }
-    }
 }
 
 @Composable
@@ -246,7 +116,6 @@ fun KArchiverRoot(
     var ready by remember { mutableStateOf(false) }
     var historyPrimed by remember { mutableStateOf(false) }
     var barLifted by rememberSaveable { mutableStateOf(false) }
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val drawerScope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
     val backStack by navController.currentBackStackEntryAsState()
@@ -258,34 +127,7 @@ fun KArchiverRoot(
     val safGrants by vm.safGrants.collectAsStateWithLifecycle()
     val forcedSaf by vm.forcedSaf.collectAsStateWithLifecycle()
     val safAutoFallback by vm.safAutoFallback.collectAsStateWithLifecycle()
-    val favoriteOrder by settingsRepo.favoriteOrder.collectAsStateWithLifecycle(initialValue = emptyList())
-
-    val drawerOrder = settings?.drawerTabs ?: DEFAULT_DRAWER_TABS
-    val storedTabs = remember(drawerOrder) { normalizeDrawerTabs(drawerOrder) }
-    val drawerTabs = remember {
-        mutableStateListOf<DrawerTab>().apply { addAll(storedTabs) }
-    }
-    LaunchedEffect(storedTabs) {
-        val ids = storedTabs.map { it.id }
-        if (drawerTabs.map { it.id } != ids) {
-            drawerTabs.clear()
-            drawerTabs.addAll(storedTabs)
-        }
-    }
-    var tabMenuId by remember { mutableStateOf<String?>(null) }
-    var emptyMenu by remember { mutableStateOf(false) }
-    var restorePress by remember { mutableStateOf<Offset?>(null) }
     var externalSheetFile by remember { mutableStateOf<File?>(null) }
-    var showDrawerTutorial by remember { mutableStateOf(false) }
-    var drawerTutorialLaunched by remember { mutableStateOf(false) }
-
-    LaunchedEffect(settings) {
-        val s = settings ?: return@LaunchedEffect
-        if (!s.drawerTutorialSeen && !drawerTutorialLaunched) {
-            drawerTutorialLaunched = true
-            showDrawerTutorial = true
-        }
-    }
 
     LaunchedEffect(incomingFile, ready) {
         val file = incomingFile ?: return@LaunchedEffect
@@ -304,10 +146,6 @@ fun KArchiverRoot(
         onIncomingHandled()
     }
 
-    fun openDrawer() {
-        drawerScope.launch { drawerState.open() }
-    }
-
     fun selectDestination(route: String) {
         haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
         if (currentRoute != route) {
@@ -316,22 +154,6 @@ fun KArchiverRoot(
                 launchSingleTop = true
                 restoreState = true
             }
-        }
-        drawerScope.launch { drawerState.close() }
-    }
-
-    fun openFavorite(path: String) {
-        haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-        val target = File(path)
-        val dir = if (target.isDirectory) target else target.parentFile
-        if (dir == null || !dir.exists()) {
-            drawerScope.launch {
-                settingsRepo.removeFavorite(path)
-                drawerState.close()
-            }
-        } else {
-            vm.navigateTo(dir)
-            selectDestination(RootRoute.BROWSER)
         }
     }
 
@@ -418,173 +240,6 @@ fun KArchiverRoot(
         }
     }
 
-    val isDarkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val drawerScrimColor = if (isDarkSurface) {
-        Color.Black.copy(alpha = 0.6f)
-    } else {
-        DrawerDefaults.scrimColor
-    }
-
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        gesturesEnabled = !browserState.isSelectionMode,
-        scrimColor = drawerScrimColor,
-        drawerContent = {
-            ModalDrawerSheet(
-                modifier = Modifier.widthIn(max = DrawerSheetWidth),
-                drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                drawerContentColor = MaterialTheme.colorScheme.onSurface
-            ) {
-                val shownIds = drawerTabs.map { it.id }.toSet()
-                val restorable = DrawerTab.entries.filter { it.id !in shownIds && !it.mandatory }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onLongPress = { offset ->
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    restorePress = offset
-                                    emptyMenu = true
-                                }
-                            )
-                        }
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                    ) {
-                        Spacer(modifier = Modifier.height(30.dp))
-                        ReorderableColumn(
-                            items = drawerTabs,
-                            itemKey = { it.id },
-                            itemHeight = DrawerTabHeight,
-                            itemSpacing = DrawerTabSpacing,
-                            onMove = { from, to ->
-                                if (from in drawerTabs.indices && to in drawerTabs.indices) {
-                                    val moved = drawerTabs.removeAt(from)
-                                    drawerTabs.add(to, moved)
-                                    drawerScope.launch { settingsRepo.setDrawerTabs(drawerTabs.map { it.id }) }
-                                }
-                            },
-                            onDragMoveStarted = { tabMenuId = null }
-                        ) { tab, _, _ ->
-                            DrawerTabRow(
-                                tab = tab,
-                                selected = currentRoute == tab.route ||
-                                    (tab == DrawerTab.SETTINGS && currentRoute?.startsWith("${RootRoute.SETTINGS}/") == true),
-                                onSelected = { selectDestination(tab.route) },
-                                onLongClick = { tabMenuId = tab.id },
-                                menuExpanded = tabMenuId == tab.id,
-                                onMenuDismiss = { tabMenuId = null },
-                                onRemove = {
-                                    tabMenuId = null
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    drawerTabs.removeAll { it.id == tab.id }
-                                    drawerScope.launch { settingsRepo.setDrawerTabs(drawerTabs.map { it.id }) }
-                                }
-                            )
-                        }
-                    if (favoriteOrder.isNotEmpty()) {
-                        DrawerSectionLabel(stringResource(R.string.library_drawer_favorites))
-                        val favDirs by produceState(initialValue = emptyMap<String, Boolean>(), favoriteOrder) {
-                            value = withContext(Dispatchers.IO) {
-                                favoriteOrder.associateWith { File(it).isDirectory }
-                            }
-                        }
-                        ReorderableColumn(
-                            items = favoriteOrder,
-                            itemKey = { it },
-                            itemHeight = DrawerTabHeight,
-                            itemSpacing = DrawerTabSpacing,
-                            onMove = { from, to ->
-                                if (from in favoriteOrder.indices && to in favoriteOrder.indices) {
-                                    val moved = favoriteOrder.toMutableList().apply { add(to, removeAt(from)) }
-                                    drawerScope.launch { settingsRepo.setFavoriteOrder(moved) }
-                                }
-                            }
-                        ) { path, _, _ ->
-                            val name = File(path).name.ifEmpty { path }
-                            CustomNavigationDrawerItem(
-                                selected = false,
-                                onSelected = { openFavorite(path) },
-                                icon = if (favDirs[path] == true) Icons.Filled.Folder
-                                else Icons.AutoMirrored.Filled.InsertDriveFile,
-                                text = name
-                            )
-                        }
-                    }
-                    if (settings?.seeDevicesInUi == true && storageVolumes.isNotEmpty()) {
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 28.dp, vertical = 4.dp))
-                        DrawerSectionLabel(stringResource(R.string.library_drawer_devices))
-                        val stats by produceState(initialValue = emptyMap<String, VolumeStats>(), storageVolumes) {
-                            value = withContext(Dispatchers.IO) { loadVolumeStats(context).associateBy { it.path } }
-                        }
-                        storageVolumes.forEach { v ->
-                            val stat = stats[v.root.absolutePath]
-                            DeviceDrawerRow(
-                                volume = v,
-                                usedBytes = stat?.usedBytes,
-                                totalBytes = stat?.totalBytes,
-                                onClick = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-                                    vm.switchVolume(v)
-                                    selectDestination(RootRoute.BROWSER)
-                                }
-                            )
-                        }
-                    }
-                    }
-                    restorePress?.let { press ->
-                        Box(
-                            modifier = Modifier.offset {
-                                IntOffset(press.x.roundToInt(), press.y.roundToInt())
-                            }
-                        ) {
-                            DropdownMenuPopup(
-                                expanded = emptyMenu,
-                                onDismissRequest = {
-                                    emptyMenu = false
-                                    restorePress = null
-                                }
-                            ) {
-                                DropdownMenuGroup(
-                                    shapes = MenuDefaults.groupShape(index = 0, count = 1)
-                                ) {
-                                    if (restorable.isEmpty()) {
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.library_drawer_all_tabs_shown)) },
-                                            enabled = false,
-                                            onClick = {}
-                                        )
-                                    }
-                                    restorable.forEach { tab ->
-                                        val addTitle = stringResource(tab.titleRes)
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.library_drawer_add_tab, addTitle)) },
-                                            trailingIcon = { Icon(tab.icon, null, Modifier.size(20.dp)) },
-                                            onClick = {
-                                                emptyMenu = false
-                                                restorePress = null
-                                                haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-                                                if (drawerTabs.none { it.id == tab.id }) {
-                                                    val ids = insertDrawerTab(drawerTabs.map { it.id }, tab.id)
-                                                    drawerTabs.clear()
-                                                    drawerTabs.addAll(ids.mapNotNull { DrawerTab.fromId(it) })
-                                                    drawerScope.launch { settingsRepo.setDrawerTabs(ids) }
-                                                }
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    ) {
     CompositionLocalProvider(LocalQuoteCopyPath provides (settings?.copyPathQuotes == true)) {
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -596,12 +251,14 @@ fun KArchiverRoot(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
     ) {
+    val barVisible = !browserState.isSelectionMode
     NavHost(
         navController = navController,
         startDestination = RootRoute.BROWSER,
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(bottom = if (barVisible) FloatingBarHeight else 0.dp),
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { it },
@@ -638,7 +295,6 @@ fun KArchiverRoot(
                 onExternalHandled = { externalSheetFile = null },
                 barLifted = barLifted,
                 onToggleBar = { barLifted = !barLifted },
-                onOpenDrawer = ::openDrawer,
                 onOpenSettings = { navController.navigate(RootRoute.SETTINGS) }
             )
         }
@@ -651,7 +307,6 @@ fun KArchiverRoot(
                         launchSingleTop = true
                     }
                 },
-                onOpenDrawer = ::openDrawer,
                 onBack = { navController.popBackStack() },
                 recentFolders = recents,
                 appVolumes = storageVolumes,
@@ -783,16 +438,15 @@ fun KArchiverRoot(
             )
         }
     }
+    if (barVisible) {
+        FloatingExpressiveBar(
+            currentRoute = currentRoute,
+            onSelect = ::selectDestination,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+    }
     if (nativeFallbackActive) {
         NativeFallbackDialog(onDismiss = { NativeFallback.acknowledge() })
-    }
-    if (showDrawerTutorial) {
-        DrawerTabsTutorialDialog(
-            onDismiss = {
-                showDrawerTutorial = false
-                drawerScope.launch { settingsRepo.setDrawerTutorialSeen(true) }
-            }
-        )
     }
     if (activeTaskCount > 0 && progressTaskId == null && currentRoute != RootRoute.BROWSER) {
         val op = tasks.firstOrNull { it.isActive }
@@ -814,7 +468,7 @@ fun KArchiverRoot(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .navigationBarsPadding()
-                    .padding(end = 16.dp, bottom = 16.dp)
+                    .padding(end = 16.dp, bottom = if (barVisible) FloatingBarHeight + 12.dp else 16.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -854,47 +508,126 @@ fun KArchiverRoot(
     }
     }
     }
+}
+
+private val FloatingBarHeight = 84.dp
+
+private data class FloatingBarItem(
+    val route: String,
+    val titleRes: Int,
+    val icon: ImageVector
+)
+
+private val FloatingBarItems = listOf(
+    FloatingBarItem(RootRoute.BROWSER, R.string.library_drawer_files, Icons.Filled.Folder),
+    FloatingBarItem(RootRoute.HISTORY, R.string.library_drawer_history, Icons.Filled.History),
+    FloatingBarItem(RootRoute.TRASH, R.string.library_drawer_trash, Icons.Filled.Delete),
+    FloatingBarItem(RootRoute.SETTINGS, R.string.library_drawer_settings, Icons.Filled.Settings)
+)
+
+@Composable
+private fun FloatingExpressiveBar(
+    currentRoute: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val motionScheme = MaterialTheme.motionScheme
+    Surface(
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = 4.dp,
+        shadowElevation = 8.dp
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FloatingBarItems.forEach { item ->
+                val selected = currentRoute == item.route ||
+                    (item.route == RootRoute.SETTINGS && currentRoute?.startsWith("${RootRoute.SETTINGS}/") == true)
+                FloatingExpressiveBarItem(
+                    item = item,
+                    selected = selected,
+                    motionScheme = motionScheme,
+                    onSelect = onSelect
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun DrawerTabRow(
-    tab: DrawerTab,
+private fun FloatingExpressiveBarItem(
+    item: FloatingBarItem,
     selected: Boolean,
-    onSelected: () -> Unit,
-    onLongClick: () -> Unit,
-    menuExpanded: Boolean,
-    onMenuDismiss: () -> Unit,
-    onRemove: () -> Unit
+    motionScheme: androidx.compose.material3.MotionScheme,
+    onSelect: (String) -> Unit
 ) {
-    Box(Modifier.fillMaxWidth()) {
-        val tabTitle = stringResource(tab.titleRes)
-        CustomNavigationDrawerItem(
-            selected = selected,
-            onSelected = onSelected,
-            onLongClick = onLongClick,
-            icon = tab.icon,
-            text = tabTitle
-        )
-        DropdownMenuPopup(
-            expanded = menuExpanded,
-            onDismissRequest = onMenuDismiss
+    val indicatorWidth by animateDpAsState(
+        targetValue = if (selected) 64.dp else 40.dp,
+        animationSpec = motionScheme.defaultSpatialSpec(),
+        label = "indicatorWidth"
+    )
+    val indicatorColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            Color.Transparent
+        },
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "indicatorColor"
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "iconTint"
+    )
+    val labelColor by animateColorAsState(
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = motionScheme.fastEffectsSpec(),
+        label = "labelColor"
+    )
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .clickable { onSelect(item.route) }
+            .padding(horizontal = 4.dp, vertical = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .height(32.dp)
+                .width(indicatorWidth)
+                .clip(RoundedCornerShape(16.dp))
+                .background(indicatorColor),
+            contentAlignment = Alignment.Center
         ) {
-            DropdownMenuGroup(
-                shapes = MenuDefaults.groupShape(index = 0, count = 1)
-            ) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            if (tab.mandatory) stringResource(R.string.library_drawer_cannot_remove, tabTitle)
-                            else stringResource(R.string.library_drawer_remove_tab, tabTitle)
-                        )
-                    },
-                    trailingIcon = { Icon(Icons.Filled.Delete, null, Modifier.size(20.dp)) },
-                    enabled = !tab.mandatory,
-                    onClick = onRemove
-                )
-            }
+            Icon(
+                imageVector = item.icon,
+                contentDescription = stringResource(item.titleRes),
+                tint = iconTint,
+                modifier = Modifier.size(22.dp)
+            )
         }
+        Text(
+            text = stringResource(item.titleRes),
+            style = MaterialTheme.typography.labelMedium,
+            color = labelColor,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 2.dp)
+        )
     }
 }

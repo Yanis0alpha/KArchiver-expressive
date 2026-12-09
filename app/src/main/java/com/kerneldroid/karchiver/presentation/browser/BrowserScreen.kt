@@ -131,7 +131,6 @@ fun BrowserScreen(
     onExternalHandled: () -> Unit = {},
     barLifted: Boolean,
     onToggleBar: () -> Unit,
-    onOpenDrawer: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     val quoteCopyPath = LocalQuoteCopyPath.current
@@ -394,7 +393,6 @@ fun BrowserScreen(
                         itemCount = state.items.size,
                         canGoUp = vm.showsUpArrow(),
                         onNavigateUp = { vm.navigateUp() },
-                        onOpenDrawer = onOpenDrawer,
                         onOpenVolumes = { showVolumePicker = true },
                         onToggleSearch = { searchActive = true },
                         onOpenSort = { showSortSheet = true },
@@ -1288,7 +1286,6 @@ private fun BrowserTopBar(
     itemCount: Int,
     canGoUp: Boolean,
     onNavigateUp: () -> Unit,
-    onOpenDrawer: () -> Unit,
     onOpenVolumes: () -> Unit = {},
     onToggleSearch: () -> Unit,
     onOpenSort: () -> Unit,
@@ -1324,12 +1321,9 @@ private fun BrowserTopBar(
             }
         },
         navigationIcon = {
-            when {
-                canGoUp -> IconButton(onClick = onNavigateUp) {
+            if (canGoUp) {
+                IconButton(onClick = onNavigateUp) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.browser_up))
-                }
-                else -> IconButton(onClick = onOpenDrawer) {
-                    Icon(Icons.Filled.Menu, stringResource(R.string.browser_menu))
                 }
             }
         },

@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Usb
@@ -92,7 +91,6 @@ private val StorageCardHeight = 168.dp
 @Composable
 fun HomeScreen(
     onOpenPath: (String) -> Unit,
-    onOpenDrawer: () -> Unit,
     onBack: () -> Unit,
     recentFolders: List<String> = emptyList(),
     appVolumes: List<AppVolume> = emptyList(),
@@ -144,11 +142,7 @@ fun HomeScreen(
                     scrolledContainerColor = Color.Transparent
                 ),
                 title = { Text(stringResource(R.string.library_home_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onOpenDrawer) {
-                        Icon(Icons.Filled.Menu, stringResource(R.string.library_desc_menu))
-                    }
-                }
+                navigationIcon = {}
             )
         }
     ) { padding ->
