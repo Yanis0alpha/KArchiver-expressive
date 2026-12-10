@@ -63,6 +63,7 @@ data class AppSettings(
     val seeDevicesInUi: Boolean = false,
     val autoRefresh: Boolean = false,
     val equalShapes: Boolean = false,
+    val blurEnabled: Boolean = true,
     val copyPathQuotes: Boolean = false,
     val systemBrowsing: Boolean = false,
     val drawerTabs: List<String> = DEFAULT_DRAWER_TABS,
@@ -114,6 +115,7 @@ class SettingsRepository(private val appContext: Context) {
         val SEE_DEVICES_IN_UI = booleanPreferencesKey("see_devices_in_ui")
         val AUTO_REFRESH = booleanPreferencesKey("auto_refresh")
         val EQUAL_SHAPES = booleanPreferencesKey("equal_shapes")
+        val BLUR_ENABLED = booleanPreferencesKey("blur_enabled")
         val COPY_PATH_QUOTES = booleanPreferencesKey("copy_path_quotes")
         val SYSTEM_BROWSING = booleanPreferencesKey("system_browsing")
         val HISTORY_ENABLED = booleanPreferencesKey("history_enabled")
@@ -207,6 +209,7 @@ class SettingsRepository(private val appContext: Context) {
             seeDevicesInUi = p[Keys.SEE_DEVICES_IN_UI] ?: false,
             autoRefresh = p[Keys.AUTO_REFRESH] ?: false,
             equalShapes = p[Keys.EQUAL_SHAPES] ?: false,
+            blurEnabled = p[Keys.BLUR_ENABLED] ?: true,
             copyPathQuotes = p[Keys.COPY_PATH_QUOTES] ?: false,
             systemBrowsing = p[Keys.SYSTEM_BROWSING] ?: false,
             drawerTabs = parseDrawerTabs(p[Keys.DRAWER_TABS]).ifEmpty {
@@ -303,6 +306,9 @@ class SettingsRepository(private val appContext: Context) {
 
     suspend fun setEqualShapes(value: Boolean) =
         appContext.dataStore.edit { it[Keys.EQUAL_SHAPES] = value }
+
+    suspend fun setBlurEnabled(value: Boolean) =
+        appContext.dataStore.edit { it[Keys.BLUR_ENABLED] = value }
 
     suspend fun setCopyPathQuotes(value: Boolean) =
         appContext.dataStore.edit { it[Keys.COPY_PATH_QUOTES] = value }

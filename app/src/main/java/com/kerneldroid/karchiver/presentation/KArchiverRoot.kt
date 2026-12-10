@@ -301,6 +301,7 @@ fun KArchiverRoot(
                 rarEnabled = settings?.rarEnabled == true,
                 autoRefresh = settings?.autoRefresh == true,
                 equalShapes = settings?.equalShapes == true,
+                blurEnabled = settings?.blurEnabled != false,
                 externalFile = externalSheetFile,
                 onExternalHandled = { externalSheetFile = null },
                 barLifted = barLifted,
@@ -453,7 +454,8 @@ fun KArchiverRoot(
             backdrop = backdrop,
             currentRoute = currentRoute,
             onSelect = ::selectDestination,
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier.align(Alignment.BottomCenter),
+            blurEnabled = settings?.blurEnabled != false
         )
     }
     if (nativeFallbackActive) {
@@ -544,26 +546,34 @@ private fun FloatingExpressiveBar(
     backdrop: Backdrop,
     currentRoute: String?,
     onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    blurEnabled: Boolean = true
 ) {
-    // Floating bar: Backdrop (Kyant) — recorded NavHost layer + RenderEffect blur.
+    // Floating bar: Backdrop (Kyant) — recorded NavHost layer + RenderEffect blur,
+    // or a solid surface when the user disables blur in Settings.
     val barShape = RoundedCornerShape(28.dp)
-    val barSurface = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.48f)
+    val barSurface = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (blurEnabled) 0.48f else 1f)
     Box(
         modifier = modifier
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .shadow(12.dp, barShape)
-            .drawBackdrop(
-                backdrop = backdrop,
-                shape = { barShape },
-                shadow = null,
-                effects = {
-                    vibrancy()
-                    blur(18.dp.toPx())
-                },
-                onDrawSurface = {
-                    drawRect(barSurface)
+            .then(
+                if (blurEnabled) {
+                    Modifier.drawBackdrop(
+                        backdrop = backdrop,
+                        shape = { barShape },
+                        shadow = null,
+                        effects = {
+                            vibrancy()
+                            blur(18.dp.toPx())
+                        },
+                        onDrawSurface = {
+                            drawRect(barSurface)
+                        }
+                    )
+                } else {
+                    Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
                 }
             )
             .clip(barShape)

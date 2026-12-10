@@ -294,7 +294,7 @@ fun SettingsAppearanceScreen(
         Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
             SegmentedListItem(
                 onClick = {},
-                shapes = ListItemDefaults.segmentedShapes(index = 0, count = 4),
+                shapes = ListItemDefaults.segmentedShapes(index = 0, count = 5),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 ),
@@ -345,7 +345,7 @@ fun SettingsAppearanceScreen(
                         }
                     }
                 },
-                shapes = ListItemDefaults.segmentedShapes(index = 1, count = 4),
+                shapes = ListItemDefaults.segmentedShapes(index = 1, count = 5),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 ),
@@ -383,7 +383,7 @@ fun SettingsAppearanceScreen(
             }
             SegmentedListItem(
                 onClick = {},
-                shapes = ListItemDefaults.segmentedShapes(index = 2, count = 4),
+                shapes = ListItemDefaults.segmentedShapes(index = 2, count = 5),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 ),
@@ -450,7 +450,7 @@ fun SettingsAppearanceScreen(
                     haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
                     showLanguage = true
                 },
-                shapes = ListItemDefaults.segmentedShapes(index = 3, count = 4),
+                shapes = ListItemDefaults.segmentedShapes(index = 3, count = 5),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                 ),
@@ -465,6 +465,36 @@ fun SettingsAppearanceScreen(
                 },
             ) {
                 Text(stringResource(R.string.settings_language))
+            }
+            SegmentedListItem(
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)
+                    scope.launch { repo.setBlurEnabled(!settings.blurEnabled) }
+                },
+                shapes = ListItemDefaults.segmentedShapes(index = 4, count = 5),
+                colors = ListItemDefaults.segmentedColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                ),
+                leadingContent = { Icon(Icons.Filled.Tune, null) },
+                supportingContent = { Text(stringResource(R.string.settings_blur_subtitle)) },
+                trailingContent = {
+                    Switch(
+                        checked = settings.blurEnabled,
+                        thumbContent = {
+                            Icon(
+                                imageVector = if (settings.blurEnabled) Icons.Filled.Check else Icons.Filled.Close,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        onCheckedChange = { checked ->
+                            haptics.performHapticFeedback(HapticFeedbackType.ToggleOn)
+                            scope.launch { repo.setBlurEnabled(checked) }
+                        }
+                    )
+                },
+            ) {
+                Text(stringResource(R.string.settings_blur))
             }
         }
     }
