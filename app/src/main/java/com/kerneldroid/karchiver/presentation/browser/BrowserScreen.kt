@@ -2256,9 +2256,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                     ToggleButton(
                         checked = state.sortBy == sort,
                         onCheckedChange = { vm.setSort(sort) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .semantics { role = Role.RadioButton },
+                        modifier = Modifier.weight(1f),
                         shapes = when (index) {
                             0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                             SortBy.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
@@ -2276,9 +2274,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                 ToggleButton(
                     checked = state.ascending,
                     onCheckedChange = { vm.setAscending(true) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { role = Role.RadioButton },
+                    modifier = Modifier.weight(1f),
                     shapes = ButtonGroupDefaults.connectedLeadingButtonShapes()
                 ) {
                     Icon(Icons.Filled.ArrowUpward, contentDescription = null)
@@ -2288,9 +2284,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                 ToggleButton(
                     checked = !state.ascending,
                     onCheckedChange = { vm.setAscending(false) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { role = Role.RadioButton },
+                    modifier = Modifier.weight(1f),
                     shapes = ButtonGroupDefaults.connectedTrailingButtonShapes()
                 ) {
                     Icon(Icons.Filled.ArrowDownward, contentDescription = null)
@@ -2306,9 +2300,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                 ToggleButton(
                     checked = state.viewMode == ViewMode.LIST,
                     onCheckedChange = { vm.setViewMode(ViewMode.LIST) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { role = Role.RadioButton },
+                    modifier = Modifier.weight(1f),
                     shapes = ButtonGroupDefaults.connectedLeadingButtonShapes()
                 ) {
                     Icon(Icons.Filled.ViewAgenda, contentDescription = null)
@@ -2318,9 +2310,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                 ToggleButton(
                     checked = state.viewMode == ViewMode.GRID,
                     onCheckedChange = { vm.setViewMode(ViewMode.GRID) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { role = Role.RadioButton },
+                    modifier = Modifier.weight(1f),
                     shapes = ButtonGroupDefaults.connectedTrailingButtonShapes()
                 ) {
                     Icon(Icons.Filled.GridView, contentDescription = null)
