@@ -100,6 +100,8 @@ import com.kerneldroid.karchiver.presentation.components.FileSearchField
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
 import com.kerneldroid.karchiver.presentation.components.menuWallpaperFrost
 import com.kerneldroid.karchiver.presentation.components.menuWallpaperTint
+import com.kerneldroid.karchiver.presentation.components.ExpressiveButtonGroup
+import com.kerneldroid.karchiver.presentation.components.ExpressiveButtonGroupItem
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
@@ -1969,53 +1971,6 @@ private fun FileGridCard(
             modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(14.dp)
         )
     }
-    }
-}
-
-private data class ExpressiveButtonGroupItem(
-    val icon: ImageVector,
-    val contentDescription: String,
-    val onClick: () -> Unit,
-    val tint: Color? = null,
-    val containerColor: Color? = null
-)
-
-// Connected round icon button group (Material 3 Expressive style):
-// squared inner corners, fully round outer corners.
-@Composable
-private fun ExpressiveButtonGroup(
-    items: List<ExpressiveButtonGroupItem>,
-    modifier: Modifier = Modifier
-) {
-    if (items.isEmpty()) return
-    Row(
-        modifier = modifier.height(40.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        items.forEachIndexed { index, item ->
-            val first = index == 0
-            val last = index == items.lastIndex
-            val shape = RoundedCornerShape(
-                topStart = if (first) 20.dp else 6.dp,
-                bottomStart = if (first) 20.dp else 6.dp,
-                topEnd = if (last) 20.dp else 6.dp,
-                bottomEnd = if (last) 20.dp else 6.dp
-            )
-            Surface(
-                modifier = Modifier.fillMaxHeight().width(44.dp),
-                shape = shape,
-                color = item.containerColor ?: MaterialTheme.colorScheme.surfaceContainerHighest
-            ) {
-                IconButton(onClick = item.onClick, modifier = Modifier.fillMaxSize()) {
-                    Icon(
-                        item.icon,
-                        item.contentDescription,
-                        tint = item.tint ?: MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-        }
     }
 }
 

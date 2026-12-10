@@ -35,7 +35,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
@@ -78,6 +79,8 @@ import com.kerneldroid.karchiver.data.history.relativeTime
 import com.kerneldroid.karchiver.presentation.browser.copyPath
 import com.kerneldroid.karchiver.presentation.components.FileSearchField
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
+import com.kerneldroid.karchiver.presentation.components.ExpressiveButtonGroup
+import com.kerneldroid.karchiver.presentation.components.ExpressiveButtonGroupItem
 import com.kerneldroid.karchiver.presentation.components.menuWallpaperFrost
 import com.kerneldroid.karchiver.presentation.components.menuWallpaperTint
 import com.kerneldroid.karchiver.presentation.components.ScrollTopButton
@@ -211,12 +214,21 @@ fun HistoryScreen(
                             }
                         },
                         actions = {
-                            IconButton(onClick = { searchActive = true }) {
-                                Icon(Icons.Filled.Search, stringResource(R.string.library_history_search_hint))
-                            }
-                            IconButton(onClick = { confirmClear = true }, enabled = hasAny) {
-                                Icon(Icons.Filled.DeleteSweep, stringResource(R.string.library_desc_clear_history))
-                            }
+                            ExpressiveButtonGroup(
+                                items = listOf(
+                                    ExpressiveButtonGroupItem(
+                                        Icons.Filled.Search,
+                                        stringResource(R.string.library_history_search_hint),
+                                        { searchActive = true }
+                                    ),
+                                    ExpressiveButtonGroupItem(
+                                        Icons.Filled.DeleteSweep,
+                                        stringResource(R.string.library_desc_clear_history),
+                                        { confirmClear = true },
+                                        enabled = hasAny
+                                    )
+                                )
+                            )
                         }
                     )
                 }
@@ -229,17 +241,24 @@ fun HistoryScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
             ) {
-                HistoryTypeFilter.entries.forEach { option ->
-                    FilterChip(
-                        selected = filter == option,
-                        onClick = {
+                HistoryTypeFilter.entries.forEachIndexed { index, option ->
+                    ToggleButton(
+                        checked = filter == option,
+                        onCheckedChange = {
                             haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
                             vm.setFilter(option)
                         },
-                        label = { Text(filterLabel(option)) }
-                    )
+                        modifier = Modifier.weight(1f),
+                        shapes = when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            HistoryTypeFilter.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        }
+                    ) {
+                        Text(filterLabel(option), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = vm::toggleSort) {
