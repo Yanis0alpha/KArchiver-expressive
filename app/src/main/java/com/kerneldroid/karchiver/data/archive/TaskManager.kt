@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class TaskKind { EXTRACT, COMPRESS }
+enum class TaskKind { EXTRACT, COMPRESS, ISO }
 
 enum class TaskStatus { QUEUED, RUNNING, DONE, FAILED, CANCELLED }
 
@@ -71,6 +71,18 @@ object TaskManager {
         attach(context)
         val id = create(TaskKind.EXTRACT, title ?: archive.name, destDir.absolutePath)
         ArchiveService.startExtractTask(context, id, archive, destDir, password, elevationMode, onlyNames)
+        return id
+    }
+
+    fun startIso(
+        context: Context,
+        sourceDir: File,
+        dest: File,
+        title: String? = null
+    ): Long {
+        attach(context)
+        val id = create(TaskKind.ISO, title ?: dest.name, dest.name)
+        ArchiveService.startIsoTask(context, id, sourceDir, dest)
         return id
     }
 

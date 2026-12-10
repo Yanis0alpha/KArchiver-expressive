@@ -123,6 +123,7 @@
     <string name="browser_verifying_archive">正在校验压缩包...</string>
     <string name="browser_compressing">正在压缩</string>
     <string name="browser_extracting">正在解压</string>
+    <string name="iso_creating">正在创建 ISO 镜像</string>
     <string name="browser_progress_of">%1$s / %2$s • %3$d%%</string>
     <string name="browser_hide">隐藏</string>
     <string name="browser_hide_password">隐藏密码</string>

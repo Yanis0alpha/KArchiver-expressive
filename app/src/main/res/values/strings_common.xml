@@ -37,6 +37,11 @@
     <string name="apk_install_failed">Couldn’t install the APK</string>
     <string name="apk_install_unknown_sources">Allow installing unknown apps, then tap Install again</string>
     <string name="apk_no_apk_inside">No APKs found inside this package</string>
+    <string name="action_iso_create">Create ISO image</string>
+    <string name="iso_create_title">Create ISO image</string>
+    <string name="iso_create_note">ISO 9660 Level 2. Names are adjusted for compatibility (upper case, ASCII); the image is verified by reading it back after creation.</string>
+    <string name="iso_created">ISO image created</string>
+    <string name="iso_create_failed">Couldn’t create ISO image</string>
     <string name="action_checksum">Checksum</string>
     <string name="checksum_computing">Calculating…</string>
     <string name="checksum_failed">Couldn’t compute the checksum</string>

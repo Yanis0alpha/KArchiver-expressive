@@ -1051,6 +1051,26 @@ class BrowserViewModel(
         observeTask(taskId, onDone)
     }
 
+    fun startIsoImage(context: Context, name: String, onDone: (Result<Unit>) -> Unit = {}) {
+        val folder = selectedFiles().singleOrNull()?.takeIf { it.isDirectory } ?: return
+        val dir = _state.value.currentDir
+        val raw = name.trim().trimEnd('.', ' ', '\t')
+        val withoutExt = if (raw.lowercase().endsWith(".iso") && raw.length > 4) raw.dropLast(4) else raw
+        val safeBase = withoutExt
+            .replace(Regex("[/\\\\]"), "_")
+            .trimEnd('.', ' ')
+            .ifEmpty { "image" }
+        var dest = File(dir, "$safeBase.iso")
+        if (dest.exists()) {
+            val taken = dir.listFiles()?.map { it.name }?.toSet().orEmpty()
+            dest = File(dir, uniqueName("$safeBase.iso", taken))
+        }
+        clearSelection()
+        val taskId = TaskManager.startIso(context, folder, dest, title = folder.name)
+        progressTaskId.value = taskId
+        observeTask(taskId, onDone)
+    }
+
     fun startExtract(context: Context, file: File, password: String = "", onDone: (Result<Unit>) -> Unit = {}) {
         startExtractTo(context, file, File(file.parentFile, nameWithoutArchiveExtension(file.name)), password, onDone)
     }

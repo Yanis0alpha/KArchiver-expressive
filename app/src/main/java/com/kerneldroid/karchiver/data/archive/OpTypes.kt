@@ -1,6 +1,6 @@
 package com.kerneldroid.karchiver.data.archive
 
-enum class OpKind { COMPRESS, EXTRACT }
+enum class OpKind { COMPRESS, EXTRACT, ISO }
 
 sealed interface OpOutcome {
     data object Success : OpOutcome

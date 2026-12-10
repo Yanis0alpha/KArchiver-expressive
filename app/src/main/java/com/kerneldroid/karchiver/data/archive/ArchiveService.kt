@@ -19,6 +19,7 @@ import com.kerneldroid.karchiver.MainActivity
 import com.kerneldroid.karchiver.R
 import com.kerneldroid.karchiver.data.CompressFormat
 import com.kerneldroid.karchiver.data.FileSystemRepository
+import com.kerneldroid.karchiver.data.Iso9660Write
 import com.kerneldroid.karchiver.data.RustBridge
 import com.kerneldroid.karchiver.data.elevation.RootEngine
 import com.kerneldroid.karchiver.data.storage.SafBridge
@@ -116,6 +117,22 @@ class ArchiveService : Service() {
         fun cancelAll(context: Context) {
             val intent = Intent(context, ArchiveService::class.java)
             intent.action = ACTION_CANCEL
+            context.startService(intent)
+        }
+
+        fun startIsoTask(
+            context: Context,
+            taskId: Long,
+            sourceDir: File,
+            dest: File
+        ) {
+            val intent = Intent(context, ArchiveService::class.java)
+            intent.action = ACTION_START
+            intent.putExtra(EXTRA_TASK_ID, taskId)
+            intent.putExtra(EXTRA_KIND, OpKind.ISO.name)
+            intent.putExtra(EXTRA_LABEL, sourceDir.name)
+            intent.putExtra(EXTRA_SOURCES, arrayOf(sourceDir.absolutePath))
+            intent.putExtra(EXTRA_DEST, dest.absolutePath)
             context.startService(intent)
         }
 
@@ -263,6 +280,22 @@ class ArchiveService : Service() {
                     onlyNames = onlyNames
                 )
             }
+            OpKind.ISO -> {
+                val src = intent.getStringArrayExtra(EXTRA_SOURCES)?.toList()
+                if (src.isNullOrEmpty()) return null
+                OpSpec(
+                    taskId = taskId,
+                    kind = kind,
+                    label = label,
+                    srcPaths = src,
+                    archivePath = null,
+                    destPath = dest,
+                    formatName = null,
+                    password = null,
+                    elevationMode = "off",
+                    onlyNames = null
+                )
+            }
         }
     }
 
@@ -363,6 +396,21 @@ class ArchiveService : Service() {
                     spec.taskId
                 )
             }
+            OpKind.ISO -> {
+                val src = spec.srcPaths?.firstOrNull()
+                if (src == null) {
+                    Result.failure(IllegalArgumentException("No source folder"))
+                } else {
+                    val dest = File(spec.destPath)
+                    val volumeId = dest.name.removeSuffix(".iso").removeSuffix(".ISO")
+                    // createIso throws on any failure (partial image is deleted inside);
+                    // the exception propagates to runTask's catch.
+                    Iso9660Write.createIso(File(src), dest, volumeId) { done, total ->
+                        TaskManager.updateProgress(spec.taskId, done, total, null, null)
+                    }
+                    Result.success(Unit)
+                }
+            }
         }
         if (result.isSuccess) {
             return OpOutcome.Success
@@ -405,6 +453,10 @@ class ArchiveService : Service() {
         if (ids.isEmpty()) return
         val now = SystemClock.elapsedRealtime()
         for (id in ids) {
+            val kind = synchronized(lock) { specs[id]?.kind }
+            if (kind == OpKind.ISO) {
+                continue
+            }
             val progress = readTaskProgress(id)
             val done = progress.first
             val total = progress.second

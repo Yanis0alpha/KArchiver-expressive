@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
@@ -67,6 +68,7 @@ import com.kerneldroid.karchiver.presentation.components.detectBarHold
 private fun kindIcon(kind: TaskKind): ImageVector = when (kind) {
     TaskKind.EXTRACT -> Icons.Filled.FolderOpen
     TaskKind.COMPRESS -> Icons.Filled.Archive
+    TaskKind.ISO -> Icons.Filled.Album
 }
 
 @StringRes

@@ -37,6 +37,11 @@
     <string name="apk_install_failed">Не удалось установить APK</string>
     <string name="apk_install_unknown_sources">Разрешите установку неизвестных приложений и нажмите «Установить» ещё раз</string>
     <string name="apk_no_apk_inside">Внутри пакета нет APK</string>
+    <string name="action_iso_create">Создать ISO-образ</string>
+    <string name="iso_create_title">Создать ISO-образ</string>
+    <string name="iso_create_note">ISO 9660 Level 2. Имена будут приведены к совместимому виду (верхний регистр, ASCII); после создания образ проверяется обратным чтением.</string>
+    <string name="iso_created">ISO-образ создан</string>
+    <string name="iso_create_failed">Не удалось создать ISO-образ</string>
     <string name="action_checksum">Контрольная сумма</string>
     <string name="checksum_computing">Вычисление…</string>
     <string name="checksum_failed">Не удалось вычислить сумму</string>

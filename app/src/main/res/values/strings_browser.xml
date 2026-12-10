@@ -132,6 +132,7 @@
     <string name="browser_verifying_archive">Verifying archive...</string>
     <string name="browser_compressing">Compressing archive</string>
     <string name="browser_extracting">Extracting archive</string>
+    <string name="iso_creating">Creating ISO image</string>
     <string name="browser_progress_of">%1$s / %2$s • %3$d%%</string>
     <string name="browser_hide">Hide</string>
     <string name="browser_hide_password">Hide password</string>

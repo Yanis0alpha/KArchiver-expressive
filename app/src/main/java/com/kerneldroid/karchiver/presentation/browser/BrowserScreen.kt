@@ -209,6 +209,8 @@ fun BrowserScreen(
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var showSortSheet by rememberSaveable { mutableStateOf(false) }
     var showCompressDialog by remember { mutableStateOf(false) }
+    var showIsoDialog by remember { mutableStateOf(false) }
+    var isoDialogFolder by remember { mutableStateOf<java.io.File?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showOverflow by remember { mutableStateOf(false) }
     var propsFile by remember { mutableStateOf<File?>(null) }
@@ -563,6 +565,7 @@ fun BrowserScreen(
                         val singleCommentable = single?.takeIf {
                             !it.isDirectory && ZipComment.isEditable(it.extension)
                         }
+                        val singleFolder = single?.takeIf { it.isDirectory }
                         FileOverflowMenu(
                             expanded = showOverflow,
                             onDismiss = { showOverflow = false },
@@ -598,6 +601,9 @@ fun BrowserScreen(
                             },
                             onZipComment = singleCommentable?.let { f ->
                                 { commentFile = f }
+                            },
+                            onIsoCreate = singleFolder?.let { f ->
+                                { isoDialogFolder = f; showIsoDialog = true }
                             },
                             onInstallApk = singleInstallable?.let { apk ->
                                 {
@@ -939,6 +945,56 @@ fun BrowserScreen(
                 }) { Text(stringResource(R.string.action_compress)) }
             },
             dismissButton = { TextButton(onClick = { showCompressDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
+        )
+    }
+
+    if (showIsoDialog) {
+        val defaultIsoName = (isoDialogFolder?.name ?: "image").ifEmpty { "image" }
+        var name by rememberSaveable(isoDialogFolder?.absolutePath) { mutableStateOf("$defaultIsoName.iso") }
+        val previewBase = name.trim().trimEnd('.', ' ', '\t')
+            .replace(Regex("(?i)\.iso$"), "")
+            .trim()
+            .ifEmpty { "image" }
+        AlertDialog(
+            onDismissRequest = { showIsoDialog = false },
+            icon = { Icon(Icons.Filled.Album, null) },
+            title = { Text(stringResource(R.string.iso_create_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text(stringResource(R.string.browser_archive_name)) },
+                        singleLine = true
+                    )
+                    Text(
+                        stringResource(R.string.iso_create_note),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        stringResource(R.string.browser_will_be_created, "${state.currentDir.absolutePath}/$previewBase.iso"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val chosenName = name
+                    showIsoDialog = false
+                    vm.startIsoImage(context, chosenName) { r ->
+                        scope.launch {
+                            snackbar.showSnackbar(
+                                context.getString(
+                                    vm.archiveOpMessage(r.exceptionOrNull(), R.string.iso_created, R.string.iso_create_failed)
+                                )
+                            )
+                        }
+                    }
+                }) { Text(stringResource(R.string.action_iso_create)) }
+            },
+            dismissButton = { TextButton(onClick = { showIsoDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 
@@ -1308,7 +1364,11 @@ fun BrowserScreen(
                 title = {
                     Text(
                         stringResource(
-                            if (op.kind == TaskKind.COMPRESS) R.string.browser_compressing else R.string.browser_extracting
+                            when (op.kind) {
+                                TaskKind.COMPRESS -> R.string.browser_compressing
+                                TaskKind.ISO -> R.string.iso_creating
+                                else -> R.string.browser_extracting
+                            }
                         )
                     )
                 },

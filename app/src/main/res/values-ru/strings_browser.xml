@@ -150,6 +150,7 @@
     <string name="browser_verifying_archive">Проверка архива...</string>
     <string name="browser_compressing">Сжатие архива</string>
     <string name="browser_extracting">Извлечение архива</string>
+    <string name="iso_creating">Создание ISO-образа</string>
     <string name="browser_progress_of">%1$s / %2$s • %3$d%%</string>
     <string name="browser_hide">Скрыть</string>
     <string name="browser_hide_password">Скрыть пароль</string>

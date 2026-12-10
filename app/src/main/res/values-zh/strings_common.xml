@@ -37,6 +37,11 @@
     <string name="apk_install_failed">无法安装此 APK</string>
     <string name="apk_install_unknown_sources">允许安装未知应用后，请再次点击“安装”</string>
     <string name="apk_no_apk_inside">此安装包内没有 APK</string>
+    <string name="action_iso_create">创建 ISO 镜像</string>
+    <string name="iso_create_title">创建 ISO 镜像</string>
+    <string name="iso_create_note">ISO 9660 Level 2。文件名会调整为兼容格式（大写、ASCII）；创建后会通过回读校验该镜像。</string>
+    <string name="iso_created">ISO 镜像已创建</string>
+    <string name="iso_create_failed">无法创建 ISO 镜像</string>
     <string name="action_checksum">校验和</string>
     <string name="checksum_computing">计算中…</string>
     <string name="checksum_failed">无法计算校验和</string>
