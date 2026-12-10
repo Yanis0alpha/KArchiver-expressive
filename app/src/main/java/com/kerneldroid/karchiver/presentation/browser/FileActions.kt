@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -85,7 +86,8 @@ fun FileOverflowMenu(
     onProperties: () -> Unit,
     onShare: () -> Unit,
     onOpenWith: () -> Unit,
-    onCopyPath: () -> Unit
+    onCopyPath: () -> Unit,
+    onOpenAsArchive: (() -> Unit)? = null
 ) {
     DropdownMenuPopup(
         expanded = expanded,
@@ -116,6 +118,13 @@ fun FileOverflowMenu(
                     text = { Text(stringResource(R.string.action_open_with)) },
                     trailingIcon = { Icon(Icons.Filled.OpenInNew, null, Modifier.size(20.dp)) },
                     onClick = { onDismiss(); onOpenWith() }
+                )
+            }
+            if (onOpenAsArchive != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_open_as_archive)) },
+                    trailingIcon = { Icon(Icons.Filled.Visibility, null, Modifier.size(20.dp)) },
+                    onClick = { onDismiss(); onOpenAsArchive() }
                 )
             }
             DropdownMenuItem(

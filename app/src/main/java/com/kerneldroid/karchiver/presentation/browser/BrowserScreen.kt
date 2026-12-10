@@ -546,11 +546,23 @@ fun BrowserScreen(
                     overflowContent = {
                         val files = selectedItems.map { it.file }
                         val single = files.singleOrNull()
+                        val singleBrowsable = single != null && !single.isDirectory &&
+                            FormatRegistry.isViewableAsArchive(single.extension)
                         FileOverflowMenu(
                             expanded = showOverflow,
                             onDismiss = { showOverflow = false },
                             single = single != null,
                             onProperties = { if (single != null) propsFile = single },
+                            onOpenAsArchive = if (single != null && singleBrowsable) {
+                                {
+                                    if (isRarArchive(single) && !rarEnabled) {
+                                        notifyRarDisabled()
+                                    } else {
+                                        vm.clearSelection()
+                                        vm.openPreview(single)
+                                    }
+                                }
+                            } else null,
                             onShare = {
                                 shareFiles(context, files).onFailure {
                                     scope.launch { snackbar.showSnackbar(context.getString(R.string.browser_cannot_share)) }
@@ -1012,18 +1024,20 @@ fun BrowserScreen(
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(8.dp))
-                if (FormatRegistry.isArchive(file.extension)) {
+                if (FormatRegistry.isViewableAsArchive(file.extension)) {
                     SheetActionRow(Icons.Filled.Visibility, stringResource(R.string.browser_preview)) {
                         onExternalHandled()
                         vm.openPreview(file)
                     }
-                    SheetActionRow(Icons.Filled.FolderOpen, stringResource(R.string.action_extract)) {
-                        pendingExtract = file
-                        onExternalHandled()
-                    }
-                    SheetActionRow(Icons.Filled.Verified, stringResource(R.string.browser_verify)) {
-                        onExternalHandled()
-                        vm.verifyArchive(file)
+                    if (FormatRegistry.isArchive(file.extension)) {
+                        SheetActionRow(Icons.Filled.FolderOpen, stringResource(R.string.action_extract)) {
+                            pendingExtract = file
+                            onExternalHandled()
+                        }
+                        SheetActionRow(Icons.Filled.Verified, stringResource(R.string.browser_verify)) {
+                            onExternalHandled()
+                            vm.verifyArchive(file)
+                        }
                     }
                 }
                 SheetActionRow(Icons.Filled.OpenInNew, stringResource(R.string.action_open_with)) {

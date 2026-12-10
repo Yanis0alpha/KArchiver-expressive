@@ -47,4 +47,19 @@ object FormatRegistry {
 
     fun isArchive(ext: String): Boolean = forExtension(ext).category == FormatCategory.ARCHIVE
     fun isApp(ext: String): Boolean = forExtension(ext).category == FormatCategory.APP
+
+    /** Extensions of ZIP-compatible containers that are not registered as archives. */
+    private val zipCompatible = setOf(
+        "apk", "xapk", "apks", "apkm", "aab",
+        "epub", "cbz", "cbr", "jar", "aar", "obb", "xpi", "crx"
+    )
+
+    /** ISO 9660 / raw disk images that the built-in reader can browse read-only. */
+    fun isIsoImage(ext: String): Boolean = ext.lowercase().removePrefix(".") in setOf("iso", "img")
+
+    /** Containers that can be browsed in the archive explorer without extracting. */
+    fun isViewableAsArchive(ext: String): Boolean {
+        val e = ext.lowercase().removePrefix(".")
+        return isArchive(e) || isIsoImage(e) || e in zipCompatible
+    }
 }

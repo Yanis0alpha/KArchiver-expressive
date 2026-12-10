@@ -629,6 +629,10 @@ class FileSystemRepository {
     ): Result<Unit> = withContext(Dispatchers.IO) {
         if (onlyNames != null && onlyNames.isEmpty()) return@withContext Result.success(Unit)
         runCatching {
+            if (FormatRegistry.isIsoImage(archive.extension)) {
+                Iso9660.extract(archive, destDir, onlyNames)
+                return@runCatching
+            }
             normalExtract(archive, destDir, password, onlyNames, taskId)
         }.recoverCatching { e ->
             if (onlyNames == null && tryPfdExtract(archive, destDir, password, taskId)) return@recoverCatching
@@ -847,6 +851,7 @@ class FileSystemRepository {
     }
 
     private fun normalPreview(archive: File, password: String?): PreviewListing {
+        if (FormatRegistry.isIsoImage(archive.extension)) return Iso9660.list(archive)
         if (!RustBridge.isLoaded()) {
             return fallbackPreview(archive)
         }
@@ -1274,6 +1279,10 @@ class FileSystemRepository {
             if (!archive.isFile || !archive.canRead()) error("Extraction requires a readable archive")
             for (entryName in names) {
                 if (entryName.split("/").contains("..")) error("Invalid entry path")
+            }
+            if (FormatRegistry.isIsoImage(archive.extension)) {
+                Iso9660.extract(archive, destDir, names)
+                return@runCatching
             }
             val bridge = if (safAutoFallback) safBridge else null
             if (destDir.canWrite()) {
