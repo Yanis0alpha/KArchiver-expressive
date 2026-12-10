@@ -93,6 +93,8 @@ import com.kerneldroid.karchiver.data.CompressionLevels
 import com.kerneldroid.karchiver.data.FileItem
 import com.kerneldroid.karchiver.data.FormatRegistry
 import com.kerneldroid.karchiver.data.ApkInstaller
+import com.kerneldroid.karchiver.presentation.components.LocalMenuWallpaperBackdrop
+import com.kerneldroid.karchiver.presentation.components.LocalMenuBlurEnabled
 import com.kerneldroid.karchiver.data.SettingsRepository
 import com.kerneldroid.karchiver.data.archive.TaskManager
 import com.kerneldroid.karchiver.data.compressionLevel
@@ -933,7 +935,12 @@ fun ArchiveExplorerRoute(
     }
 
     checksumFile?.let { file ->
-        ChecksumDialog(file = file, onDismiss = { dismissChecksum() })
+        ChecksumDialog(
+            file = file,
+            onDismiss = { dismissChecksum() },
+            blurEnabled = LocalMenuBlurEnabled.current,
+            backdrop = LocalMenuWallpaperBackdrop.current
+        )
     }
 
     val openWithTarget = openWithFile

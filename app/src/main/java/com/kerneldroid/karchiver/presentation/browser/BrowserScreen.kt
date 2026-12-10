@@ -105,10 +105,6 @@ import com.kerneldroid.karchiver.presentation.components.LocalMenuWallpaperBackd
 import com.kerneldroid.karchiver.presentation.components.LocalMenuBlurEnabled
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.CompositionLocalProvider
-import com.kerneldroid.karchiver.presentation.components.LocalMenuWallpaperBackdrop
-import com.kerneldroid.karchiver.presentation.components.LocalMenuBlurEnabled
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.runtime.CompositionLocalProvider
 import com.kerneldroid.karchiver.presentation.components.ExpressiveButtonGroup
 import com.kerneldroid.karchiver.presentation.components.ExpressiveButtonGroupItem
 import com.kyant.backdrop.Backdrop
@@ -718,7 +714,7 @@ fun BrowserScreen(
     }
 
     checksumFile?.let { file ->
-        ChecksumDialog(file = file, onDismiss = { checksumFile = null })
+        ChecksumDialog(file = file, onDismiss = { checksumFile = null }, blurEnabled = blurEnabled, backdrop = backdrop)
     }
 
     val openWithTarget = openWithFile
