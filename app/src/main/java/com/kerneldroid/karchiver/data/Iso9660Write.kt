@@ -280,8 +280,12 @@ internal object Iso9660Write {
                     bInitial = base
                     eInitial = ""
                 }
-                val b = bInitial.replace('.', '_').take(26).ifEmpty { "FILE" }
+                // Keep the identifier within the level 2 budget from the start
+                // (name portion + '.'+ext + ';1' <= 29 bytes), so fileIdentifier()
+                // re-encodes exactly this candidate.
                 val e = eInitial.replace('.', '_').take(8)
+                val maxBase = 29 - (if (e.isEmpty()) 0 else e.length + 1) - 2
+                val b = bInitial.replace('.', '_').take(maxBase).ifEmpty { "FILE" }
                 var cand = if (e.isEmpty()) b else "$b.$e"
                 var n = 2
                 while ("$cand;1" in used) {
@@ -308,7 +312,7 @@ internal object Iso9660Write {
             baseInitial = iso
             extInitial = ""
         }
-        val base0 = baseInitial.replace('.', '_').take(26).ifEmpty { "FILE" }
+        val base0 = baseInitial.replace('.', '_')
         val ext = extInitial.replace('.', '_').take(8)
         val maxBase = 29 - (if (ext.isEmpty()) 0 else ext.length + 1) - 2
         val base = base0.take(maxBase).ifEmpty { "FILE" }
