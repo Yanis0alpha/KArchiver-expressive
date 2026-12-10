@@ -257,6 +257,7 @@ fun KArchiverRoot(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
+            .sky(sky)
     ) {
     val barVisible = !browserState.isSelectionMode
     NavHost(
@@ -264,8 +265,7 @@ fun KArchiverRoot(
         startDestination = RootRoute.BROWSER,
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .sky(sky),
+            .background(MaterialTheme.colorScheme.surface),
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { it },
