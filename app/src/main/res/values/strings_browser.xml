@@ -107,6 +107,11 @@
     <string name="browser_nothing_found">Nothing found</string>
     <string name="browser_storage_volumes">Storage volumes</string>
     <string name="browser_no_volumes">No volumes found</string>
+    <string name="browser_volumes_pinned">Pinned</string>
+    <string name="browser_volumes_suggestions">Quick add</string>
+    <string name="browser_pin_current">Pin current location</string>
+    <string name="browser_unpin">Unpin</string>
+    <string name="browser_pinned_missing">Pinned location is no longer available</string>
     <string name="browser_system">System</string>
     <string name="browser_internal_storage">Internal storage</string>
     <string name="browser_password_required">Password required</string>

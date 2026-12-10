@@ -124,6 +124,7 @@ fun KArchiverRoot(
     val navController = rememberNavController()
     val motionScheme = MaterialTheme.motionScheme
     val recents by settingsRepo.recentFolders.collectAsStateWithLifecycle(initialValue = emptyList())
+    val pinnedFolders by settingsRepo.pinnedFolders.collectAsStateWithLifecycle(initialValue = emptyList())
     var ready by remember { mutableStateOf(false) }
     var historyPrimed by remember { mutableStateOf(false) }
     var barLifted by rememberSaveable { mutableStateOf(false) }
@@ -311,7 +312,9 @@ fun KArchiverRoot(
                 onToggleBar = { barLifted = !barLifted },
                 onOpenSettings = { navController.navigate(RootRoute.SETTINGS) },
                 blurEnabled = settings?.blurEnabled != false,
-                backdrop = backdrop
+                backdrop = backdrop,
+                pinnedFolders = pinnedFolders,
+                onTogglePinned = { path -> drawerScope.launch { settingsRepo.togglePinnedFolder(path) } }
             )
         }
         composable(RootRoute.HOME) {

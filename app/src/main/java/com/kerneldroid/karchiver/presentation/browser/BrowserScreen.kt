@@ -142,7 +142,9 @@ fun BrowserScreen(
     onToggleBar: () -> Unit,
     onOpenSettings: () -> Unit,
     blurEnabled: Boolean = true,
-    backdrop: Backdrop? = null
+    backdrop: Backdrop? = null,
+    pinnedFolders: List<String> = emptyList(),
+    onTogglePinned: (String) -> Unit = {}
 ) {
     val quoteCopyPath = LocalQuoteCopyPath.current
     val state by vm.state.collectAsStateWithLifecycle()
@@ -608,7 +610,17 @@ fun BrowserScreen(
             current = state.currentDir,
             volumes = volumes,
             onPick = { vm.switchVolume(it); showVolumePicker = false },
-            onDismiss = { showVolumePicker = false }
+            onDismiss = { showVolumePicker = false },
+            pinned = pinnedFolders,
+            onTogglePin = onTogglePinned,
+            onOpenPinned = { path ->
+                if (File(path).isDirectory) {
+                    vm.navigateTo(File(path))
+                } else {
+                    scope.launch { snackbar.showSnackbar(context.getString(R.string.browser_pinned_missing)) }
+                }
+                showVolumePicker = false
+            }
         )
     }
 
@@ -1228,19 +1240,36 @@ fun BrowserScreen(
     }
 }
 
+private fun pinnedLocationIcon(path: String): ImageVector {
+    val normalized = path.lowercase()
+    return when {
+        normalized.contains("termux") -> Icons.Filled.Terminal
+        Regex("""/storage/[0-9a-f]{4}-[0-9a-f]{4}""").containsMatchIn(normalized) -> Icons.Filled.SdStorage
+        normalized.contains("sdcard") || normalized.contains("external_sd") ||
+            normalized.contains("portable") || normalized.contains("usb") -> Icons.Filled.SdStorage
+        else -> Icons.Filled.Folder
+    }
+}
+
 @Composable
 private fun VolumePickerDialog(
     current: File,
     volumes: List<AppVolume>,
     onPick: (AppVolume) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    pinned: List<String> = emptyList(),
+    onTogglePin: (String) -> Unit = {},
+    onOpenPinned: (String) -> Unit = {}
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Filled.Storage, null) },
         title = { Text(stringResource(R.string.browser_storage_volumes)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 if (volumes.isEmpty()) {
                     Text(
                         stringResource(R.string.browser_no_volumes),
@@ -1250,6 +1279,112 @@ private fun VolumePickerDialog(
                 }
                 volumes.forEach { volume ->
                     VolumeRow(volume = volume, current = current, onPick = { onPick(volume) })
+                }
+                HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                Text(
+                    stringResource(R.string.browser_volumes_pinned),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
+                )
+                val currentPath = current.absolutePath
+                val currentPinned = pinned.contains(currentPath)
+                ListItem(
+                    supportingContent = {
+                        Text(currentPath, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    },
+                    leadingContent = {
+                        Icon(Icons.Filled.PushPin, null)
+                    },
+                    trailingContent = {
+                        if (currentPinned) Icon(Icons.Filled.Check, null)
+                    },
+                    colors = ListItemDefaults.colors(
+                        containerColor = if (currentPinned) MaterialTheme.colorScheme.tertiaryContainer else Color.Transparent,
+                        contentColor = if (currentPinned) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
+                    ),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .combinedClickable(onClick = { onTogglePin(currentPath) })
+                ) {
+                    Text(
+                        stringResource(R.string.browser_pin_current),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                val suggestions = remember {
+                    listOf(
+                        "/data/data/com.termux/files/home",
+                        "/data/data/com.termux/files/usr"
+                    ).filter { File(it).isDirectory }
+                }.filter { it !in pinned }
+                if (suggestions.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.browser_volumes_suggestions),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
+                    )
+                    suggestions.forEach { path ->
+                        ListItem(
+                            supportingContent = {
+                                Text(path, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            },
+                            leadingContent = {
+                                Icon(Icons.Filled.Terminal, null)
+                            },
+                            trailingContent = {
+                                Icon(Icons.Filled.Add, stringResource(R.string.browser_pin_current))
+                            },
+                            colors = ListItemDefaults.colors(
+                                containerColor = Color.Transparent,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .combinedClickable(onClick = { onTogglePin(path) })
+                        ) {
+                            Text(
+                                File(path).name.ifEmpty { path },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+                pinned.forEach { path ->
+                    val selected = current.absolutePath == path
+                    val pinnedFile = remember(path) { File(path) }
+                    ListItem(
+                        supportingContent = {
+                            Text(path, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
+                        leadingContent = {
+                            Icon(pinnedLocationIcon(path), null)
+                        },
+                        trailingContent = {
+                            IconButton(
+                                onClick = { onTogglePin(path) },
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Icon(Icons.Filled.Close, stringResource(R.string.browser_unpin))
+                            }
+                        },
+                        colors = ListItemDefaults.colors(
+                            containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                            contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                        ),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .combinedClickable(onClick = { onOpenPinned(path) })
+                    ) {
+                        Text(
+                            pinnedFile.name.ifEmpty { path },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         },

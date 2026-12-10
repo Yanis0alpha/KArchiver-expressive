@@ -92,6 +92,7 @@ class SettingsRepository(private val appContext: Context) {
 
     companion object {
         const val MAX_RECENT_FOLDERS = 5
+        const val MAX_PINNED = 12
     }
 
     private object Keys {
@@ -99,6 +100,7 @@ class SettingsRepository(private val appContext: Context) {
         val HIDE_HIDDEN = booleanPreferencesKey("hide_hidden")
         val LAST_PATH = stringPreferencesKey("last_path")
         val RECENT_FOLDERS = stringPreferencesKey("recent_folders")
+        val PINNED_FOLDERS = stringPreferencesKey("pinned_folders")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val SEED_COLOR = longPreferencesKey("seed_color")
@@ -185,6 +187,38 @@ class SettingsRepository(private val appContext: Context) {
             .distinct()
             .take(MAX_RECENT_FOLDERS)
         p[Keys.RECENT_FOLDERS] = updated.joinToString("\n")
+    }
+
+    val pinnedFolders: Flow<List<String>> = appContext.dataStore.data.map { p ->
+        p[Keys.PINNED_FOLDERS]
+            ?.split("\n")
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            ?: emptyList()
+    }
+
+    suspend fun togglePinnedFolder(path: String): Boolean {
+        var added = false
+        appContext.dataStore.edit { p ->
+            val current = p[Keys.PINNED_FOLDERS]
+                ?.split("\n")
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?: emptyList()
+            added = !current.contains(path)
+            val updated = if (added) (current + path).distinct().takeLast(MAX_PINNED) else current - path
+            p[Keys.PINNED_FOLDERS] = updated.joinToString("\n")
+        }
+        return added
+    }
+
+    suspend fun removePinnedFolder(path: String) = appContext.dataStore.edit { p ->
+        p[Keys.PINNED_FOLDERS] = p[Keys.PINNED_FOLDERS]
+            ?.split("\n")
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() && it != path }
+            ?.joinToString("\n")
+            ?: ""
     }
 
     val settings: Flow<AppSettings> = appContext.dataStore.data.map { p ->
