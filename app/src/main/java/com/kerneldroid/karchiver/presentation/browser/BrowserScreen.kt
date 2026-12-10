@@ -100,6 +100,14 @@ import com.kerneldroid.karchiver.presentation.components.FileSearchField
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
 import com.kerneldroid.karchiver.presentation.components.menuWallpaperFrost
 import com.kerneldroid.karchiver.presentation.components.menuWallpaperTint
+import com.kerneldroid.karchiver.presentation.components.LocalMenuWallpaperBackdrop
+import com.kerneldroid.karchiver.presentation.components.LocalMenuBlurEnabled
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.CompositionLocalProvider
+import com.kerneldroid.karchiver.presentation.components.LocalMenuWallpaperBackdrop
+import com.kerneldroid.karchiver.presentation.components.LocalMenuBlurEnabled
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.CompositionLocalProvider
 import com.kerneldroid.karchiver.presentation.components.ExpressiveButtonGroup
 import com.kerneldroid.karchiver.presentation.components.ExpressiveButtonGroupItem
 import com.kyant.backdrop.Backdrop
@@ -1002,7 +1010,44 @@ fun BrowserScreen(
 
     externalFile?.let { file ->
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(onDismissRequest = onExternalHandled, sheetState = sheetState) {
+        val maxSheet = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
+        val frostedExternal = blurEnabled && backdrop != null
+        val externalSheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        val externalSurface = MaterialTheme.colorScheme.surfaceContainer
+        val externalBarSurface = externalSurface.copy(alpha = 0.48f)
+        val externalHandleDescription = stringResource(R.string.sheet_drag_handle)
+        ModalBottomSheet(
+            onDismissRequest = onExternalHandled,
+            sheetState = sheetState,
+            containerColor = if (frostedExternal) Color.Transparent else externalSurface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 0.dp,
+            dragHandle = null
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = maxSheet)
+                    .then(
+                        if (frostedExternal && backdrop != null) {
+                            Modifier.drawBackdrop(
+                                backdrop = backdrop,
+                                shape = { externalSheetShape },
+                                shadow = null,
+                                effects = {
+                                    vibrancy()
+                                    blur(18.dp.toPx())
+                                },
+                                onDrawSurface = {
+                                    drawRect(externalBarSurface)
+                                }
+                            )
+                        } else {
+                            Modifier.background(externalSurface)
+                        }
+                    )
+                    .clip(externalSheetShape)
+            ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1010,6 +1055,22 @@ fun BrowserScreen(
                     .padding(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 2.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = 32.dp, height = 4.dp)
+                            .background(
+                                MaterialTheme.colorScheme.onSurfaceVariant,
+                                RoundedCornerShape(2.dp)
+                            )
+                            .semantics { contentDescription = externalHandleDescription }
+                    )
+                }
                 Text(
                     file.name,
                     style = MaterialTheme.typography.titleLarge,
@@ -1061,6 +1122,7 @@ fun BrowserScreen(
                     onExternalHandled()
                 }
             }
+            }
         }
     }
 
@@ -1072,7 +1134,9 @@ fun BrowserScreen(
             elevationMode = state.elevationMode,
             onDismiss = vm::closePreview,
             onExitToFolder = { vm.closePreview(); vm.navigateTo(it) },
-            onUnlock = { password -> vm.openPreview(file, password) }
+            onUnlock = { password -> vm.openPreview(file, password) },
+            blurEnabled = blurEnabled,
+            backdrop = backdrop
         )
     }
 
@@ -1285,6 +1349,7 @@ private fun VolumePickerDialog(
     val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     val surface = MaterialTheme.colorScheme.surfaceContainer
     val handleDescription = stringResource(R.string.sheet_drag_handle)
+    val maxSheet = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
     val currentPath = current.absolutePath
     val currentPinned = pinned.contains(currentPath)
     val suggestions = remember {
@@ -1309,6 +1374,7 @@ private fun VolumePickerDialog(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(max = maxSheet)
                 .then(
                     if (frosted && backdrop != null) {
                         Modifier.drawBackdrop(
@@ -2437,6 +2503,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
     val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     val surface = MaterialTheme.colorScheme.surfaceContainer
     val handleDescription = stringResource(R.string.sheet_drag_handle)
+    val maxSheet = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = if (frosted) Color.Transparent else surface,
@@ -2450,6 +2517,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(max = maxSheet)
                 .then(
                     if (frosted && backdrop != null) {
                         Modifier.drawBackdrop(
@@ -2602,19 +2670,81 @@ private fun PreviewSheet(
     elevationMode: String = "off",
     onDismiss: () -> Unit,
     onExitToFolder: (File) -> Unit,
-    onUnlock: (String) -> Unit
+    onUnlock: (String) -> Unit,
+    blurEnabled: Boolean = true,
+    backdrop: Backdrop? = null
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        ArchiveExplorerRoute(
-            archive = archive,
-            password = preview.passwordUsed,
-            viewMode = viewMode,
-            elevationMode = elevationMode,
-            onClose = onDismiss,
-            modifier = Modifier.fillMaxHeight(),
-            onExitToFolder = onExitToFolder
-        )
+    val frosted = blurEnabled && backdrop != null
+    val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    val surface = MaterialTheme.colorScheme.surfaceContainer
+    val barSurface = surface.copy(alpha = 0.48f)
+    val handleDescription = stringResource(R.string.sheet_drag_handle)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = if (frosted) Color.Transparent else surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = 0.dp,
+        dragHandle = null
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.9f)
+                .then(
+                    if (frosted && backdrop != null) {
+                        Modifier.drawBackdrop(
+                            backdrop = backdrop,
+                            shape = { sheetShape },
+                            shadow = null,
+                            effects = {
+                                vibrancy()
+                                blur(18.dp.toPx())
+                            },
+                            onDrawSurface = {
+                                drawRect(barSurface)
+                            }
+                        )
+                    } else {
+                        Modifier.background(surface)
+                    }
+                )
+                .clip(sheetShape)
+        ) {
+            CompositionLocalProvider(
+                LocalMenuWallpaperBackdrop provides backdrop,
+                LocalMenuBlurEnabled provides blurEnabled
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = 32.dp, height = 4.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.onSurfaceVariant,
+                                    RoundedCornerShape(2.dp)
+                                )
+                                .semantics { contentDescription = handleDescription }
+                        )
+                    }
+                    ArchiveExplorerRoute(
+                        archive = archive,
+                        password = preview.passwordUsed,
+                        viewMode = viewMode,
+                        elevationMode = elevationMode,
+                        onClose = onDismiss,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        onExitToFolder = onExitToFolder
+                    )
+                }
+            }
+        }
     }
     val needsPassword = preview.error == R.string.browser_password_required || preview.error == R.string.browser_wrong_password ||
         (preview.listing != null && preview.listing.encrypted && preview.passwordUsed.isEmpty())
