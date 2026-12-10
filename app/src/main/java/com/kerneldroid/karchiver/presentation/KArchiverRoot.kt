@@ -63,13 +63,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.drawscope.drawRect
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.vibrancy
-import com.kyant.backdrop.layerBackdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kerneldroid.karchiver.R
 import com.kerneldroid.karchiver.data.AppSettings
 import com.kerneldroid.karchiver.data.NativeFallback
@@ -549,6 +548,7 @@ private fun FloatingExpressiveBar(
 ) {
     // Floating bar: Backdrop (Kyant) — recorded NavHost layer + RenderEffect blur.
     val barShape = RoundedCornerShape(28.dp)
+    val barSurface = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.48f)
     Box(
         modifier = modifier
             .navigationBarsPadding()
@@ -563,7 +563,7 @@ private fun FloatingExpressiveBar(
                     blur(18.dp.toPx())
                 },
                 onDrawSurface = {
-                    drawRect(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.48f))
+                    drawRect(barSurface)
                 }
             )
             .clip(barShape)
