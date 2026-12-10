@@ -32,4 +32,9 @@
     <string name="word_loading">Загрузка…</string>
     <string name="word_password">Пароль</string>
     <string name="word_permissions">Права</string>
+    <string name="action_install">Установить</string>
+    <string name="apk_installed">Приложение установлено</string>
+    <string name="apk_install_failed">Не удалось установить APK</string>
+    <string name="apk_install_unknown_sources">Разрешите установку неизвестных приложений и нажмите «Установить» ещё раз</string>
+    <string name="apk_no_apk_inside">Внутри пакета нет APK</string>
 </resources>

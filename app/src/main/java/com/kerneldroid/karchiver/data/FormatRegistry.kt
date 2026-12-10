@@ -54,6 +54,10 @@ object FormatRegistry {
         "epub", "cbz", "cbr", "jar", "aar", "obb", "xpi", "crx"
     )
 
+    /** APK packages the in-app session installer can handle (.aab is excluded). */
+    fun isApkInstallable(ext: String): Boolean =
+        ext.lowercase().removePrefix(".") in setOf("apk", "apks", "apkm", "xapk")
+
     /** ISO 9660 / raw disk images that the built-in reader can browse read-only. */
     fun isIsoImage(ext: String): Boolean = ext.lowercase().removePrefix(".") in setOf("iso", "img")
 

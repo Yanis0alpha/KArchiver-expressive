@@ -88,6 +88,7 @@ import com.kerneldroid.karchiver.data.CompressFormat
 import com.kerneldroid.karchiver.data.CompressionLevels
 import com.kerneldroid.karchiver.data.FileItem
 import com.kerneldroid.karchiver.data.FormatRegistry
+import com.kerneldroid.karchiver.data.ApkInstaller
 import com.kerneldroid.karchiver.data.SettingsRepository
 import com.kerneldroid.karchiver.data.archive.TaskManager
 import com.kerneldroid.karchiver.data.compressionLevel
@@ -356,6 +357,40 @@ fun ArchiveExplorerRoute(
         }
     }
 
+    fun installSelection() {
+        val path = state.selected.singleOrNull() ?: return
+        val row = rowsByPath[path] ?: return
+        if (row.isDir) return
+        if (!ApkInstaller.ensureUnknownSources(context)) {
+            addError = context.getString(R.string.apk_install_unknown_sources)
+            return
+        }
+        scope.launch {
+            val dir = File(context.cacheDir, "explorer-install-" + System.nanoTime())
+            withContext(Dispatchers.IO) { dir.mkdirs() }
+            if (!extractPaths(listOf(path), dir)) {
+                withContext(Dispatchers.IO) { runCatching { dir.deleteRecursively() } }
+                return@launch
+            }
+            val staged = File(dir, path.trimStart('/'))
+            val result = if (staged.isFile) {
+                ApkInstaller.installAny(context, staged)
+            } else {
+                Result.failure(java.io.IOException("staged entry missing"))
+            }
+            result.onFailure { e ->
+                addError = context.getString(
+                    when (e) {
+                        is ApkInstaller.NotGrantedException -> R.string.apk_install_unknown_sources
+                        is ApkInstaller.NoApkInsideException -> R.string.apk_no_apk_inside
+                        else -> R.string.apk_install_failed
+                    }
+                )
+            }
+            withContext(Dispatchers.IO) { runCatching { dir.deleteRecursively() } }
+        }
+    }
+
     fun extractSelectionHere(thenDelete: Boolean) {
         scope.launch {
             val dest = File(archive.parentFile, nameWithoutArchiveExtension(archive.name))
@@ -451,6 +486,13 @@ fun ArchiveExplorerRoute(
             }
             pendingTreeCut = false
         }
+    }
+
+    val installSelectionEnabled = run {
+        val path = state.selected.singleOrNull()
+        val row = path?.let { rowsByPath[it] }
+        path != null && row != null && !row.isDir &&
+            FormatRegistry.isApkInstallable(row.displayName.substringAfterLast('.', ""))
     }
 
     val handleItemClick: (FileItem) -> Unit = { item ->
@@ -640,6 +682,7 @@ fun ArchiveExplorerRoute(
                                 onProperties = { propsTarget = state.selected.singleOrNull() },
                                 onShare = { shareSelection() },
                                 onOpenWith = { openWithSelection() },
+                                onInstallApk = if (installSelectionEnabled) ({ installSelection() }) else null,
                                 onCopyPath = { copyPaths(context, selectedVirtualFiles(), quoteCopyPath) }
                             )
                         }
@@ -680,6 +723,7 @@ fun ArchiveExplorerRoute(
                                         onProperties = { propsTarget = state.selected.singleOrNull() },
                                         onShare = { shareSelection() },
                                         onOpenWith = { openWithSelection() },
+                                        onInstallApk = if (installSelectionEnabled) ({ installSelection() }) else null,
                                         onCopyPath = { copyPaths(context, selectedVirtualFiles(), quoteCopyPath) }
                                     )
                                 }

@@ -85,6 +85,7 @@ import com.kerneldroid.karchiver.data.CompressFormat
 import com.kerneldroid.karchiver.data.ConflictPolicy
 import com.kerneldroid.karchiver.data.FileItem
 import com.kerneldroid.karchiver.data.FormatRegistry
+import com.kerneldroid.karchiver.data.ApkInstaller
 import com.kerneldroid.karchiver.data.FileSystemRepository
 import com.kerneldroid.karchiver.data.isRarArchive
 import com.kerneldroid.karchiver.data.SortBy
@@ -556,6 +557,9 @@ fun BrowserScreen(
                         val single = files.singleOrNull()
                         val singleBrowsable = single != null && !single.isDirectory &&
                             FormatRegistry.isViewableAsArchive(single.extension)
+                        val singleInstallable = single?.takeIf {
+                            !it.isDirectory && FormatRegistry.isApkInstallable(it.extension)
+                        }
                         FileOverflowMenu(
                             expanded = showOverflow,
                             onDismiss = { showOverflow = false },
@@ -583,6 +587,19 @@ fun BrowserScreen(
                                         else FormatRegistry.forExtension(single.extension).mime
                                         openWithApps = queryOpenWith(context, single, mime)
                                         openWithFile = single
+                                    }
+                                }
+                            },
+                            onInstallApk = singleInstallable?.let { apk ->
+                                {
+                                    if (!ApkInstaller.ensureUnknownSources(context)) {
+                                        scope.launch { snackbar.showSnackbar(context.getString(R.string.apk_install_unknown_sources)) }
+                                    } else {
+                                        ApkInstaller.installAny(context, apk).onFailure { e ->
+                                            val res = if (e is ApkInstaller.NotGrantedException)
+                                                R.string.apk_install_unknown_sources else R.string.apk_install_failed
+                                            scope.launch { snackbar.showSnackbar(context.getString(res)) }
+                                        }
                                     }
                                 }
                             },
@@ -1098,6 +1115,20 @@ fun BrowserScreen(
                         SheetActionRow(Icons.Filled.Verified, stringResource(R.string.browser_verify)) {
                             onExternalHandled()
                             vm.verifyArchive(file)
+                        }
+                    }
+                }
+                if (FormatRegistry.isApkInstallable(file.extension)) {
+                    SheetActionRow(Icons.Filled.Android, stringResource(R.string.action_install)) {
+                        onExternalHandled()
+                        if (!ApkInstaller.ensureUnknownSources(context)) {
+                            scope.launch { snackbar.showSnackbar(context.getString(R.string.apk_install_unknown_sources)) }
+                        } else {
+                            ApkInstaller.installAny(context, file).onFailure { e ->
+                                val res = if (e is ApkInstaller.NotGrantedException)
+                                    R.string.apk_install_unknown_sources else R.string.apk_install_failed
+                                scope.launch { snackbar.showSnackbar(context.getString(res)) }
+                            }
                         }
                     }
                 }

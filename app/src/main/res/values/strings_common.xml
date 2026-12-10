@@ -32,4 +32,9 @@
     <string name="word_loading">Loading…</string>
     <string name="word_password">Password</string>
     <string name="word_permissions">Permissions</string>
+    <string name="action_install">Install</string>
+    <string name="apk_installed">App installed</string>
+    <string name="apk_install_failed">Couldn’t install the APK</string>
+    <string name="apk_install_unknown_sources">Allow installing unknown apps, then tap Install again</string>
+    <string name="apk_no_apk_inside">No APKs found inside this package</string>
 </resources>
