@@ -58,6 +58,8 @@ import com.kerneldroid.karchiver.data.formatBytes
 import com.kerneldroid.karchiver.data.history.relativeTime
 import com.kerneldroid.karchiver.presentation.browser.BrowserViewModel
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
+import com.kerneldroid.karchiver.presentation.components.menuWallpaperFrost
+import com.kerneldroid.karchiver.presentation.components.menuWallpaperTint
 import com.kerneldroid.karchiver.presentation.components.ScrollTopButton
 import com.kerneldroid.karchiver.presentation.components.detectBarHold
 import kotlinx.coroutines.launch
@@ -196,11 +198,13 @@ private fun RecentsRow(
     val folderLabel = stringResource(R.string.library_recents_folder)
     val fileLabel = stringResource(R.string.library_recents_file)
     val timeLabel = relativeTime(context, item.lastModified, now)
+    val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
     SegmentedListItem(
         onClick = onClick,
-        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+        shapes = shapes,
+        modifier = Modifier.menuWallpaperFrost(shapes.shape),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
         ),
         leadingContent = {
             Icon(

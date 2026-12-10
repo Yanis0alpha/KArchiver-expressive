@@ -79,6 +79,7 @@ import com.kerneldroid.karchiver.presentation.browser.BrowserViewModel
 import com.kerneldroid.karchiver.presentation.browser.SearchSettings
 import com.kerneldroid.karchiver.presentation.browser.ViewMode
 import com.kerneldroid.karchiver.presentation.components.NativeFallbackDialog
+import com.kerneldroid.karchiver.presentation.components.LocalMenuBlurEnabled
 import com.kerneldroid.karchiver.presentation.history.HistoryScreen
 import com.kerneldroid.karchiver.presentation.home.HomeScreen
 import com.kerneldroid.karchiver.presentation.processes.ProcessesScreen
@@ -250,7 +251,10 @@ fun KArchiverRoot(
         }
     }
 
-    CompositionLocalProvider(LocalQuoteCopyPath provides (settings?.copyPathQuotes == true)) {
+    CompositionLocalProvider(
+        LocalQuoteCopyPath provides (settings?.copyPathQuotes == true),
+        LocalMenuBlurEnabled provides (settings?.blurEnabled != false)
+    ) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface,

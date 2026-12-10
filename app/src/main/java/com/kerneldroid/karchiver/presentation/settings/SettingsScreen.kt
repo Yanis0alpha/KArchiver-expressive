@@ -71,6 +71,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
+import com.kerneldroid.karchiver.presentation.components.menuWallpaperTint
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -247,7 +248,7 @@ fun SettingsScreen(
                     onClick = { onOpen(category) },
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = SettingsCategory.entries.size),
                     colors = ListItemDefaults.segmentedColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                     ),
                     contentPadding = PaddingValues(vertical = 14.dp, horizontal = 14.dp),
                     leadingContent = {
@@ -296,7 +297,7 @@ fun SettingsAppearanceScreen(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 5),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = {
                     AnimatedContent(themeOptions.first { it.mode == settings.themeMode }.icon) {
@@ -347,7 +348,7 @@ fun SettingsAppearanceScreen(
                 },
                 shapes = ListItemDefaults.segmentedShapes(index = 1, count = 5),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(Icons.Filled.Palette, null) },
                 supportingContent = {
@@ -385,7 +386,7 @@ fun SettingsAppearanceScreen(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 2, count = 5),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 supportingContent = {
                     Column(
@@ -452,7 +453,7 @@ fun SettingsAppearanceScreen(
                 },
                 shapes = ListItemDefaults.segmentedShapes(index = 3, count = 5),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(Icons.Filled.Translate, null) },
                 supportingContent = { Text(stringResource(R.string.settings_language_subtitle)) },
@@ -473,7 +474,7 @@ fun SettingsAppearanceScreen(
                 },
                 shapes = ListItemDefaults.segmentedShapes(index = 4, count = 5),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(Icons.Filled.Tune, null) },
                 supportingContent = { Text(stringResource(R.string.settings_blur_subtitle)) },
@@ -576,7 +577,7 @@ fun SettingsFilesScreen(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 4),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(Icons.Filled.SortByAlpha, null) },
                 supportingContent = {
@@ -621,7 +622,7 @@ fun SettingsFilesScreen(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 2, count = 4),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = {
                     Icon(
@@ -795,7 +796,7 @@ fun SettingsSearchScreen(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 3, count = 4),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 supportingContent = {
                     Row(
@@ -886,7 +887,7 @@ fun SettingsElevationScreen(
                 onClick = { showElevationDialog = true },
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(Icons.Filled.Security, null) },
                 supportingContent = {
@@ -986,7 +987,7 @@ fun SettingsAboutScreen(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(Icons.Filled.Tune, null) },
                 supportingContent = { Text(stringResource(R.string.settings_about_android)) }
@@ -997,7 +998,7 @@ fun SettingsAboutScreen(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(Icons.Filled.Description, null) },
                 supportingContent = { Text(stringResource(R.string.settings_about_license)) }
@@ -1055,7 +1056,7 @@ fun SettingsAboutScreen(
                     onClick = { uriHandler.openUri(url) },
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = links.size),
                     colors = ListItemDefaults.segmentedColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                     ),
                     supportingContent = { Text(url.replace("https://", ""), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     trailingContent = { Icon(Icons.Filled.OpenInNew, null) }
@@ -1160,7 +1161,7 @@ private fun StorageSection(
             onClick = {},
             shapes = ListItemDefaults.segmentedShapes(index = 0, count = count),
             colors = ListItemDefaults.segmentedColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
             ),
             leadingContent = { Icon(Icons.Filled.Storage, null) },
             supportingContent = {
@@ -1183,7 +1184,7 @@ private fun StorageSection(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(iconFor(volumeId), null) },
                 supportingContent = { Text(stringResource(R.string.settings_granted_note)) },
@@ -1216,7 +1217,7 @@ private fun StorageSection(
                 },
                 shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(iconFor(volume.id), null) },
                 supportingContent = { Text(stringResource(R.string.settings_storage_ungranted_note)) },
@@ -1263,7 +1264,7 @@ private fun SettingSwitch(
         modifier = modifier,
         shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
         ),
         supportingContent = { Text(subtitle) },
         trailingContent = {
@@ -1317,7 +1318,7 @@ fun SettingsArchivesScreen(
                 onClick = { showDefaultFormatPicker = true },
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(Icons.Filled.FolderZip, null) },
                 supportingContent = { Text(defaultFormat.label) },
@@ -1329,7 +1330,7 @@ fun SettingsArchivesScreen(
                 onClick = { showLevelFormatPicker = true },
                 shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
                 colors = ListItemDefaults.segmentedColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
                 leadingContent = { Icon(Icons.Filled.Compress, null) },
                 supportingContent = { Text(stringResource(R.string.settings_archives_level_summary)) },

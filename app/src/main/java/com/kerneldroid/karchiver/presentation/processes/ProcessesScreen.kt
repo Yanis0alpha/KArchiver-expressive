@@ -60,6 +60,8 @@ import com.kerneldroid.karchiver.data.archive.TaskKind
 import com.kerneldroid.karchiver.data.archive.TaskManager
 import com.kerneldroid.karchiver.data.archive.TaskStatus
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
+import com.kerneldroid.karchiver.presentation.components.menuWallpaperFrost
+import com.kerneldroid.karchiver.presentation.components.menuWallpaperTint
 import com.kerneldroid.karchiver.presentation.components.detectBarHold
 
 private fun kindIcon(kind: TaskKind): ImageVector = when (kind) {
@@ -167,7 +169,7 @@ fun ProcessesScreen(
 
 @Composable
 private fun SectionLabel(title: String, count: Int) {
-    Surface(color = MaterialTheme.colorScheme.surface) {
+    Surface(color = MaterialTheme.colorScheme.surface.menuWallpaperTint(0.5f)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -194,11 +196,13 @@ private fun SectionLabel(title: String, count: Int) {
 private fun ActiveTaskRow(task: ArchiveTask, context: android.content.Context, index: Int, count: Int) {
     val statusLabel = stringResource(activeStatusRes(task.status))
     val fraction = task.fraction
+    val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
     SegmentedListItem(
         onClick = {},
-        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+        shapes = shapes,
+        modifier = Modifier.menuWallpaperFrost(shapes.shape),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
         ),
         leadingContent = {
             Icon(kindIcon(task.kind), null)
@@ -271,11 +275,13 @@ private fun FinishedTaskRow(task: ArchiveTask, index: Int, count: Int) {
         TaskStatus.FAILED -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
+    val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
     SegmentedListItem(
         onClick = {},
-        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+        shapes = shapes,
+        modifier = Modifier.menuWallpaperFrost(shapes.shape),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
         ),
         leadingContent = {
             Icon(finishedStatusIcon(task.status), null, tint = statusColor)

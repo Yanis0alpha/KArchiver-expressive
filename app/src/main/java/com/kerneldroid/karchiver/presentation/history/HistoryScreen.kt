@@ -78,6 +78,8 @@ import com.kerneldroid.karchiver.data.history.relativeTime
 import com.kerneldroid.karchiver.presentation.browser.copyPath
 import com.kerneldroid.karchiver.presentation.components.FileSearchField
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
+import com.kerneldroid.karchiver.presentation.components.menuWallpaperFrost
+import com.kerneldroid.karchiver.presentation.components.menuWallpaperTint
 import com.kerneldroid.karchiver.presentation.components.ScrollTopButton
 import com.kerneldroid.karchiver.presentation.components.detectBarHold
 import java.io.File
@@ -321,7 +323,7 @@ fun HistoryScreen(
 
 @Composable
 private fun SectionLabel(title: String, count: Int) {
-    Surface(color = MaterialTheme.colorScheme.surface) {
+    Surface(color = MaterialTheme.colorScheme.surface.menuWallpaperTint(0.5f)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -361,11 +363,13 @@ private fun HistoryItemRow(
     val visitsLabel = if (entry.visitCount > 1) {
         context.resources.getQuantityString(R.plurals.library_history_visits, entry.visitCount, entry.visitCount)
     } else null
+    val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
     SegmentedListItem(
         onClick = onClick,
-        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+        shapes = shapes,
+        modifier = Modifier.menuWallpaperFrost(shapes.shape),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
         ),
         leadingContent = {
             Icon(

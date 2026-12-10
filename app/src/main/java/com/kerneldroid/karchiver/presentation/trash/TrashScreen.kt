@@ -65,6 +65,8 @@ import com.kerneldroid.karchiver.data.history.relativeTime
 import com.kerneldroid.karchiver.data.trash.TrashEntry
 import com.kerneldroid.karchiver.presentation.components.FileSearchField
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
+import com.kerneldroid.karchiver.presentation.components.menuWallpaperFrost
+import com.kerneldroid.karchiver.presentation.components.menuWallpaperTint
 import com.kerneldroid.karchiver.presentation.components.ScrollTopButton
 import com.kerneldroid.karchiver.presentation.components.detectBarHold
 import kotlinx.coroutines.launch
@@ -308,11 +310,13 @@ private fun TrashItemRow(
     val context = LocalContext.current
     val timeLabel = relativeTime(context, entry.deletedAt, now)
     val missingLabel = stringResource(R.string.library_trash_missing)
+    val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
     SegmentedListItem(
         onClick = {},
-        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+        shapes = shapes,
+        modifier = Modifier.menuWallpaperFrost(shapes.shape),
         colors = ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
         ),
         leadingContent = {
             Icon(
