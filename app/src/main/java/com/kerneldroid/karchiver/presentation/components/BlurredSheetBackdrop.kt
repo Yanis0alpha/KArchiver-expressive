@@ -12,7 +12,7 @@ import android.os.Looper
 import android.view.PixelCopy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.matchParentSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -103,7 +103,7 @@ fun BlurredSheetBackground(
     content: @Composable () -> Unit
 ) {
     Box(modifier = modifier) {
-        Canvas(modifier = Modifier.matchParentSize()) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
             val bmp = snapshot ?: return@Canvas
             val dstW = size.width
             val dstH = size.height
@@ -122,10 +122,10 @@ fun BlurredSheetBackground(
                 srcSize = IntSize(cropW, cropH),
                 dstOffset = IntOffset.Zero,
                 dstSize = IntSize(dstW.toInt(), dstH.toInt()),
-                filterQuality = FilterQuality.Bilinear
+                filterQuality = FilterQuality.Medium
             )
         }
-        Box(modifier = Modifier.matchParentSize().background(tint))
+        Box(modifier = Modifier.fillMaxSize().background(tint))
         content()
     }
 }
