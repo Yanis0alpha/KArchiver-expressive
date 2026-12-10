@@ -106,7 +106,7 @@ import com.kerneldroid.karchiver.presentation.components.CreateNameDialog
 import com.kerneldroid.karchiver.presentation.components.BlurredSheetBackground
 import com.kerneldroid.karchiver.presentation.components.rememberBlurredScreenSnapshot
 import com.kerneldroid.karchiver.presentation.components.FileSearchField
-import com.kerneldroid.karchiver.presentation.components.LocalScreenCaptureLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
 import com.kerneldroid.karchiver.presentation.components.ScrollTopButton
 import com.kerneldroid.karchiver.presentation.components.detectBarHold
@@ -332,7 +332,6 @@ fun BrowserScreen(
     // Record the screen (excluding the sheets themselves) so the bottom sheet
     // can draw a blurred snapshot behind itself — it lives in a dialog window.
     val screenCaptureLayer = rememberGraphicsLayer()
-    CompositionLocalProvider(LocalScreenCaptureLayer provides screenCaptureLayer) {
     RoundedTopScaffold(
         modifier = Modifier.fillMaxSize().then(
             if (blurEnabled) {
@@ -621,7 +620,7 @@ fun BrowserScreen(
     }
 
     if (showSortSheet) {
-        SortSheet(state = state, vm = vm, onDismiss = { showSortSheet = false })
+        SortSheet(state = state, vm = vm, onDismiss = { showSortSheet = false }, blurEnabled = blurEnabled, screenCaptureLayer = screenCaptureLayer)
     }
 
     if (showVolumePicker) {
@@ -1246,7 +1245,6 @@ fun BrowserScreen(
             },
             onDismiss = { createKind = null }
         )
-    }
     }
 }
 
@@ -2239,7 +2237,7 @@ private fun FolderPickerDialog(
 }
 
 @Composable
-private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: () -> Unit, blurEnabled: Boolean = true) {
+private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: () -> Unit, blurEnabled: Boolean = true, screenCaptureLayer: GraphicsLayer? = null) {
     // The sheet is a separate dialog window, so Backdrop cannot blur through it.
     // Static frosted background instead: blurred capture of the screen.
     val view = LocalView.current
@@ -2248,7 +2246,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
         window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
         onDispose { }
     }
-    val snapshot = rememberBlurredScreenSnapshot(enabled = blurEnabled)
+    val snapshot = rememberBlurredScreenSnapshot(enabled = blurEnabled, layer = screenCaptureLayer)
     val tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (snapshot == null) 0.92f else 0.38f)
     val scrim = Color.Black.copy(alpha = 0.34f)
     ModalBottomSheet(

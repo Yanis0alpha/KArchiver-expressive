@@ -17,22 +17,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 
 /**
- * Snapshot of the screen content recorded via [LocalScreenCaptureLayer], blurred
- * with a pure-Kotlin downsample + 3-pass box blur (no platform blur APIs). Used
- * as a static frosted background for dialog-window surfaces such as
- * ModalBottomSheet, which in-window blur (Backdrop) cannot see through.
+ * Snapshot of the screen content recorded via the provided [layer] (a
+ * drawWithContent + record modifier on the screen), blurred with a pure-Kotlin
+ * downsample + 3-pass box blur (no platform blur APIs). Used as a static frosted
+ * background for dialog-window surfaces such as ModalBottomSheet, which
+ * in-window blur (Backdrop) cannot see through.
  *
- * The snapshot is static and captured once when the composable enters
- * composition. Returns null when [enabled] is false, when no capture layer is
- * provided, or if capture fails — callers should fall back to an opaque tint.
+ * The layer must be passed explicitly: composition locals do not cross dialog
+ * composition boundaries. The snapshot is captured once when the composable
+ * enters composition. Returns null when [enabled] is false, when [layer] is
+ * null, or if capture fails — callers should fall back to an opaque tint.
  */
 @Composable
-fun rememberBlurredScreenSnapshot(enabled: Boolean = true): Bitmap? {
-    val layer = LocalScreenCaptureLayer.current
+fun rememberBlurredScreenSnapshot(enabled: Boolean = true, layer: GraphicsLayer? = null): Bitmap? {
     var snapshot by remember { mutableStateOf<Bitmap?>(null) }
 
     LaunchedEffect(Unit) {
