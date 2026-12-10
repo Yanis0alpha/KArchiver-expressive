@@ -25,7 +25,7 @@
     <string name="settings_dynamic_color_requires">需要 Android 12 或更高版本</string>
     <string name="settings_custom_color">自定义颜色</string>
     <string name="settings_blur">背景模糊</string>
-    <string name="settings_blur_subtitle">悬浮栏和底部面板的磨砂模糊</string>
+    <string name="settings_blur_subtitle">悬浮栏的磨砂模糊</string>
     <string name="settings_palette_dynamic">动态</string>
     <string name="settings_palette_custom">自定义</string>
     <string name="settings_seed_red">红色</string>

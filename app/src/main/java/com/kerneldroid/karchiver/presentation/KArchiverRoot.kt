@@ -301,7 +301,6 @@ fun KArchiverRoot(
                 rarEnabled = settings?.rarEnabled == true,
                 autoRefresh = settings?.autoRefresh == true,
                 equalShapes = settings?.equalShapes == true,
-                blurEnabled = settings?.blurEnabled != false,
                 externalFile = externalSheetFile,
                 onExternalHandled = { externalSheetFile = null },
                 barLifted = barLifted,

@@ -9,9 +9,6 @@ package com.kerneldroid.karchiver.presentation.browser
 import android.os.Environment
 import android.text.format.Formatter
 import android.content.pm.ResolveInfo
-import android.graphics.drawable.ColorDrawable
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.compose.ui.platform.LocalView
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -64,9 +61,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -82,7 +76,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -103,10 +96,7 @@ import com.kerneldroid.karchiver.presentation.LocalQuoteCopyPath
 import com.kerneldroid.karchiver.presentation.components.CreateFabMenu
 import com.kerneldroid.karchiver.presentation.components.CreateKind
 import com.kerneldroid.karchiver.presentation.components.CreateNameDialog
-import com.kerneldroid.karchiver.presentation.components.BlurredSheetBackground
-import com.kerneldroid.karchiver.presentation.components.rememberBlurredScreenSnapshot
 import com.kerneldroid.karchiver.presentation.components.FileSearchField
-import androidx.compose.ui.graphics.layer.GraphicsLayer
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
 import com.kerneldroid.karchiver.presentation.components.ScrollTopButton
 import com.kerneldroid.karchiver.presentation.components.detectBarHold
@@ -138,7 +128,6 @@ fun BrowserScreen(
     rarEnabled: Boolean = false,
     autoRefresh: Boolean = false,
     equalShapes: Boolean = false,
-    blurEnabled: Boolean = true,
     externalFile: File? = null,
     onExternalHandled: () -> Unit = {},
     barLifted: Boolean,
@@ -329,26 +318,7 @@ fun BrowserScreen(
         }
     }
 
-    // Record the screen (excluding the sheets themselves) so the bottom sheet
-    // can draw a blurred snapshot behind itself — it lives in a dialog window.
-    val screenCaptureLayer = rememberGraphicsLayer()
     RoundedTopScaffold(
-        modifier = Modifier.fillMaxSize().then(
-            if (blurEnabled) {
-                Modifier.drawWithContent {
-                    screenCaptureLayer.record(
-                        density = this,
-                        layoutDirection = layoutDirection,
-                        size = IntSize(size.width.roundToInt(), size.height.roundToInt())
-                    ) {
-                        this@drawWithContent.drawContent()
-                    }
-                    drawLayer(screenCaptureLayer)
-                }
-            } else {
-                Modifier
-            }
-        ),
         barLifted = barLifted,
         snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = FloatingBarHeight - 12.dp).navigationBarsPadding()) },
         floatingActionButton = {
@@ -620,7 +590,7 @@ fun BrowserScreen(
     }
 
     if (showSortSheet) {
-        SortSheet(state = state, vm = vm, onDismiss = { showSortSheet = false }, blurEnabled = blurEnabled, screenCaptureLayer = screenCaptureLayer)
+        SortSheet(state = state, vm = vm, onDismiss = { showSortSheet = false })
     }
 
     if (showVolumePicker) {
@@ -2237,30 +2207,13 @@ private fun FolderPickerDialog(
 }
 
 @Composable
-private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: () -> Unit, blurEnabled: Boolean = true, screenCaptureLayer: GraphicsLayer? = null) {
-    // The sheet is a separate dialog window, so Backdrop cannot blur through it.
-    // Static frosted background instead: blurred capture of the screen.
-    val view = LocalView.current
-    DisposableEffect(Unit) {
-        val window = (view.parent as? DialogWindowProvider)?.window
-        window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
-        onDispose { }
-    }
-    val snapshot = rememberBlurredScreenSnapshot(enabled = blurEnabled, layer = screenCaptureLayer)
-    val tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (snapshot == null) 0.92f else 0.5f)
-    val scrim = Color.Black.copy(alpha = 0.34f)
+private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = tint,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        scrimColor = scrim,
         tonalElevation = 0.dp
     ) {
-        BlurredSheetBackground(
-            snapshot = snapshot,
-            tint = tint,
-            modifier = Modifier.fillMaxWidth()
-        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2339,7 +2292,6 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                     Text(stringResource(R.string.view_grid), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-        }
         }
     }
 }
