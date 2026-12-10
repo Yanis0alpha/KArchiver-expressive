@@ -71,6 +71,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
+import com.kerneldroid.karchiver.presentation.components.menuWallpaperFrost
 import com.kerneldroid.karchiver.presentation.components.menuWallpaperTint
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -247,6 +248,7 @@ fun SettingsScreen(
                 SegmentedListItem(
                     onClick = { onOpen(category) },
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = SettingsCategory.entries.size),
+                    modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = index, count = SettingsCategory.entries.size).shape),
                     colors = ListItemDefaults.segmentedColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                     ),
@@ -296,6 +298,7 @@ fun SettingsAppearanceScreen(
             SegmentedListItem(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 5),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 0, count = 5).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -347,6 +350,7 @@ fun SettingsAppearanceScreen(
                     }
                 },
                 shapes = ListItemDefaults.segmentedShapes(index = 1, count = 5),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 1, count = 5).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -385,6 +389,7 @@ fun SettingsAppearanceScreen(
             SegmentedListItem(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 2, count = 5),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 2, count = 5).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -452,6 +457,7 @@ fun SettingsAppearanceScreen(
                     showLanguage = true
                 },
                 shapes = ListItemDefaults.segmentedShapes(index = 3, count = 5),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 3, count = 5).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -473,6 +479,7 @@ fun SettingsAppearanceScreen(
                     scope.launch { repo.setBlurEnabled(!settings.blurEnabled) }
                 },
                 shapes = ListItemDefaults.segmentedShapes(index = 4, count = 5),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 4, count = 5).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -576,6 +583,7 @@ fun SettingsFilesScreen(
             SegmentedListItem(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 4),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 0, count = 4).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -621,6 +629,7 @@ fun SettingsFilesScreen(
             SegmentedListItem(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 2, count = 4),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 2, count = 4).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -795,6 +804,7 @@ fun SettingsSearchScreen(
             SegmentedListItem(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 3, count = 4),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 3, count = 4).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -886,6 +896,7 @@ fun SettingsElevationScreen(
             SegmentedListItem(
                 onClick = { showElevationDialog = true },
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 0, count = 2).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -986,6 +997,7 @@ fun SettingsAboutScreen(
             SegmentedListItem(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 0, count = 2).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -997,6 +1009,7 @@ fun SettingsAboutScreen(
             SegmentedListItem(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 1, count = 2).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -1055,6 +1068,7 @@ fun SettingsAboutScreen(
                 SegmentedListItem(
                     onClick = { uriHandler.openUri(url) },
                     shapes = ListItemDefaults.segmentedShapes(index = index, count = links.size),
+                    modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = index, count = links.size).shape),
                     colors = ListItemDefaults.segmentedColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                     ),
@@ -1160,6 +1174,7 @@ private fun StorageSection(
         SegmentedListItem(
             onClick = {},
             shapes = ListItemDefaults.segmentedShapes(index = 0, count = count),
+            modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 0, count = count).shape),
             colors = ListItemDefaults.segmentedColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
             ),
@@ -1183,6 +1198,7 @@ private fun StorageSection(
             SegmentedListItem(
                 onClick = {},
                 shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = index, count = count).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -1216,6 +1232,7 @@ private fun StorageSection(
                     treePicker.launch(null)
                 },
                 shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = index, count = count).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -1261,7 +1278,7 @@ private fun SettingSwitch(
 ) {
     SegmentedListItem(
         onClick = { onCheckedChange(!checked) },
-        modifier = modifier,
+        modifier = modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = index, count = count).shape),
         shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
         colors = ListItemDefaults.segmentedColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
@@ -1317,6 +1334,7 @@ fun SettingsArchivesScreen(
             SegmentedListItem(
                 onClick = { showDefaultFormatPicker = true },
                 shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 0, count = 2).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
@@ -1329,6 +1347,7 @@ fun SettingsArchivesScreen(
             SegmentedListItem(
                 onClick = { showLevelFormatPicker = true },
                 shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
+                modifier = Modifier.menuWallpaperFrost(ListItemDefaults.segmentedShapes(index = 1, count = 2).shape),
                 colors = ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.menuWallpaperTint()
                 ),
