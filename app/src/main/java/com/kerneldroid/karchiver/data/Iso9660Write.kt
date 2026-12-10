@@ -203,6 +203,7 @@ internal object Iso9660Write {
                         child.parent = node
                         nodes += child
                     }
+                    else -> throw WriteException("Cannot read entry: $childRel")
                 }
             }
             nodes.sortWith(compareBy({ if (it.isDir) 0 else 1 }, { it.rel.lowercase(Locale.ROOT) }))
