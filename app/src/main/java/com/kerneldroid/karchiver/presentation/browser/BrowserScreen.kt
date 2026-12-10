@@ -9,6 +9,10 @@ package com.kerneldroid.karchiver.presentation.browser
 import android.os.Environment
 import android.text.format.Formatter
 import android.content.pm.ResolveInfo
+import android.os.Build
+import android.graphics.drawable.ColorDrawable
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.platform.LocalView
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,7 +27,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -77,19 +80,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kerneldroid.karchiver.presentation.FloatingBarHeight
-import com.kerneldroid.karchiver.presentation.LocalHazeState
-import com.kerneldroid.karchiver.presentation.LocalSortSheetOpen
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import com.kerneldroid.karchiver.R
 import com.kerneldroid.karchiver.data.CompressFormat
 import com.kerneldroid.karchiver.data.ConflictPolicy
@@ -199,7 +193,7 @@ fun BrowserScreen(
     }
 
     var searchActive by rememberSaveable { mutableStateOf(false) }
-    val sortSheetOpen = LocalSortSheetOpen.current
+    var showSortSheet by rememberSaveable { mutableStateOf(false) }
     var showCompressDialog by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showOverflow by remember { mutableStateOf(false) }
@@ -408,7 +402,7 @@ fun BrowserScreen(
                         onNavigateUp = { vm.navigateUp() },
                         onOpenVolumes = { showVolumePicker = true },
                         onToggleSearch = { searchActive = true },
-                        onOpenSort = { sortSheetOpen.value = true },
+                        onOpenSort = { showSortSheet = true },
                         showProgress = activeTaskCount > 0 && !dialogVisible,
                         progressFraction = runningTask?.fraction ?: 0f,
                         progressDeterminate = (runningTask?.total ?: 0L) > 0L,
@@ -599,12 +593,9 @@ fun BrowserScreen(
         }
     }
 
-    SortSheetOverlay(
-        state = state,
-        vm = vm,
-        visible = sortSheetOpen.value,
-        onDismiss = { sortSheetOpen.value = false }
-    )
+    if (showSortSheet) {
+        SortSheet(state = state, vm = vm, onDismiss = { showSortSheet = false })
+    }
 
     if (showVolumePicker) {
         VolumePickerDialog(
@@ -2220,123 +2211,82 @@ private fun FolderPickerDialog(
 }
 
 @Composable
-private fun SortSheetOverlay(
-    state: BrowserUiState,
-    vm: BrowserViewModel,
-    visible: Boolean,
-    onDismiss: () -> Unit
-) {
-    val hazeState = LocalHazeState.current
-    val sheetTint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.62f)
-    val fallbackTint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.78f)
-    val sheetStyle = HazeBlurStyle {
-        blurEnabled(true)
-        blurRadius(26.dp)
-        noiseFactor(0f)
-        backgroundColor(Color.Transparent)
-        colorEffects(listOf(HazeColorEffect.tint(sheetTint)))
-        fallbackColorEffect(HazeColorEffect.tint(fallbackTint))
-    }
-    val slideSpec = spring<IntOffset>(stiffness = Spring.StiffnessMedium, dampingRatio = Spring.DampingRatioNoBouncy)
-    Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedVisibility(
-            visible = visible,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.42f))
-                    .clickable(onClick = onDismiss)
-            )
+private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: () -> Unit) {
+    val view = LocalView.current
+    DisposableEffect(Unit) {
+        val window = (view.parent as? DialogWindowProvider)?.window
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            window?.setBackgroundBlurRadius(80)
         }
-        AnimatedVisibility(
-            visible = visible,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = fadeIn() + slideInVertically(animationSpec = slideSpec, initialOffsetY = { it }),
-            exit = fadeOut() + slideOutVertically(animationSpec = slideSpec, targetOffsetY = { it })
+        window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+        onDispose {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                window?.setBackgroundBlurRadius(0)
+            }
+        }
+    }
+    val frosted = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.58f)
+    val scrim = Color.Black.copy(alpha = 0.34f)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = frosted,
+        scrimColor = scrim,
+        tonalElevation = 0.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(12.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .hazeBlur(
-                        input = HazeInput.Backdrop(hazeState),
-                        style = sheetStyle
+            Text(stringResource(R.string.browser_sort_and_view), style = MaterialTheme.typography.titleLarge)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SortBy.entries.forEachIndexed { index, sort ->
+                    SegmentedButton(
+                        selected = state.sortBy == sort,
+                        onClick = { vm.setSort(sort) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = SortBy.entries.size),
+                        label = { Text(sortLabel(sort), maxLines = 1) }
                     )
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
-                        shape = RoundedCornerShape(28.dp)
-                    ),
-                shape = RoundedCornerShape(28.dp),
-                color = Color.Transparent,
-                tonalElevation = 0.dp,
-                shadowElevation = 16.dp
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(vertical = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.browser_sort_and_view),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        SortBy.entries.forEachIndexed { index, sort ->
-                            SegmentedButton(
-                                selected = state.sortBy == sort,
-                                onClick = { vm.setSort(sort) },
-                                shape = SegmentedButtonDefaults.itemShape(index = index, count = SortBy.entries.size),
-                                label = { Text(sortLabel(sort), maxLines = 1) }
-                            )
-                        }
-                    }
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        SegmentedButton(
-                            selected = state.ascending,
-                            onClick = { vm.setAscending(true) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                            icon = { Icon(Icons.Filled.ArrowUpward, null) },
-                            label = { Text(stringResource(R.string.browser_sort_ascending), maxLines = 1) }
-                        )
-                        SegmentedButton(
-                            selected = !state.ascending,
-                            onClick = { vm.setAscending(false) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                            icon = { Icon(Icons.Filled.ArrowDownward, null) },
-                            label = { Text(stringResource(R.string.browser_sort_descending), maxLines = 1) }
-                        )
-                    }
-                    Text(stringResource(R.string.browser_view), style = MaterialTheme.typography.titleMedium)
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        SegmentedButton(
-                            selected = state.viewMode == ViewMode.LIST,
-                            onClick = { vm.setViewMode(ViewMode.LIST) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                            icon = { Icon(Icons.Filled.ViewAgenda, null) },
-                            label = { Text(stringResource(R.string.view_list)) }
-                        )
-                        SegmentedButton(
-                            selected = state.viewMode == ViewMode.GRID,
-                            onClick = { vm.setViewMode(ViewMode.GRID) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                            icon = { Icon(Icons.Filled.GridView, null) },
-                            label = { Text(stringResource(R.string.view_grid)) }
-                        )
-                    }
                 }
+            }
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SegmentedButton(
+                    selected = state.ascending,
+                    onClick = { vm.setAscending(true) },
+                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                    icon = { Icon(Icons.Filled.ArrowUpward, null) },
+                    label = { Text(stringResource(R.string.browser_sort_ascending), maxLines = 1) }
+                )
+                SegmentedButton(
+                    selected = !state.ascending,
+                    onClick = { vm.setAscending(false) },
+                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                    icon = { Icon(Icons.Filled.ArrowDownward, null) },
+                    label = { Text(stringResource(R.string.browser_sort_descending), maxLines = 1) }
+                )
+            }
+            Text(stringResource(R.string.browser_view), style = MaterialTheme.typography.titleMedium)
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SegmentedButton(
+                    selected = state.viewMode == ViewMode.LIST,
+                    onClick = { vm.setViewMode(ViewMode.LIST) },
+                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                    icon = { Icon(Icons.Filled.ViewAgenda, null) },
+                    label = { Text(stringResource(R.string.view_list)) }
+                )
+                SegmentedButton(
+                    selected = state.viewMode == ViewMode.GRID,
+                    onClick = { vm.setViewMode(ViewMode.GRID) },
+                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                    icon = { Icon(Icons.Filled.GridView, null) },
+                    label = { Text(stringResource(R.string.view_grid)) }
+                )
             }
         }
     }
 }
-
 
 @Composable
 private fun PasswordField(

@@ -96,13 +96,6 @@ import com.kerneldroid.karchiver.presentation.trash.TrashScreen
 import java.io.File
 import kotlinx.coroutines.launch
 
-internal val LocalHazeState = androidx.compose.runtime.staticCompositionLocalOf<HazeState> {
-    error("LocalHazeState not provided")
-}
-internal val LocalSortSheetOpen = androidx.compose.runtime.compositionLocalOf {
-    androidx.compose.runtime.mutableStateOf(false)
-}
-
 private object RootRoute {
     const val BROWSER = "browser"
     const val HOME = "home"
@@ -127,7 +120,6 @@ fun KArchiverRoot(
     val browserState by vm.state.collectAsStateWithLifecycle()
     val nativeFallbackActive by NativeFallback.active.collectAsStateWithLifecycle()
     val hazeState = rememberHazeState()
-    val sortSheetOpen = remember { mutableStateOf(false) }
     val navController = rememberNavController()
     val motionScheme = MaterialTheme.motionScheme
     val recents by settingsRepo.recentFolders.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -258,11 +250,7 @@ fun KArchiverRoot(
         }
     }
 
-    CompositionLocalProvider(
-        LocalQuoteCopyPath provides (settings?.copyPathQuotes == true),
-        LocalHazeState provides hazeState,
-        LocalSortSheetOpen provides sortSheetOpen
-    ) {
+    CompositionLocalProvider(LocalQuoteCopyPath provides (settings?.copyPathQuotes == true)) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surface,
@@ -273,7 +261,7 @@ fun KArchiverRoot(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
     ) {
-    val barVisible = !browserState.isSelectionMode && !sortSheetOpen.value
+    val barVisible = !browserState.isSelectionMode
     NavHost(
         navController = navController,
         startDestination = RootRoute.BROWSER,
