@@ -14,6 +14,11 @@ import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.video.videoFramePercent
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.ImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.kerneldroid.karchiver.data.FileItem
 import com.kerneldroid.karchiver.data.FormatCategory
 
@@ -23,6 +28,22 @@ internal val FileItem.canShowThumbnail: Boolean
         else -> false
     }
 
+internal fun FileItem.isAppPackage(): Boolean =
+    !isDirectory && format.category == FormatCategory.APP && when (extension.lowercase()) {
+        "apk", "apks", "apkm", "xapk" -> true
+        else -> false
+    }
+
+@Composable
+internal fun rememberApkIcon(file: java.io.File, enabled: Boolean): ImageBitmap? {
+    val context = LocalContext.current
+    if (!enabled) return null
+    val icon by produceState<ImageBitmap?>(initialValue = null, file) {
+        value = withContext(Dispatchers.IO) { ApkIconLoader.get(context, file) }
+    }
+    return icon
+}
+
 @Composable
 internal fun FileLeadingContent(
     item: FileItem,
@@ -30,12 +51,21 @@ internal fun FileLeadingContent(
     iconModifier: Modifier,
     enableThumbnails: Boolean
 ) {
-    Icon(
-        if (item.isDirectory) Icons.Filled.Folder else item.format.icon,
-        null,
-        tint = tint,
-        modifier = iconModifier
-    )
+    val apkIcon = rememberApkIcon(item.file, enableThumbnails && item.isAppPackage())
+    if (apkIcon != null) {
+        Image(
+            bitmap = apkIcon,
+            contentDescription = null,
+            modifier = iconModifier
+        )
+    } else {
+        Icon(
+            if (item.isDirectory) Icons.Filled.Folder else item.format.icon,
+            null,
+            tint = tint,
+            modifier = iconModifier
+        )
+    }
     if (enableThumbnails && item.canShowThumbnail) {
         val context = LocalContext.current
         val request = remember(item.file, item.format.category) {
