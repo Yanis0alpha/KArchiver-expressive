@@ -2253,7 +2253,8 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
     val scrim = Color.Black.copy(alpha = 0.34f)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = Color.Transparent,
+        containerColor = tint,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         scrimColor = scrim,
         tonalElevation = 0.dp
     ) {
