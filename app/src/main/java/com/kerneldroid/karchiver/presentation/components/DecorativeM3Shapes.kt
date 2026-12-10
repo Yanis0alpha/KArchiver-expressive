@@ -97,11 +97,14 @@ fun DecorativeM3Shapes(modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier = modifier.background(scheme.surface)) {
         specs.forEach { spec ->
             val sizeDp = spec.size.dp
+            val widthDp = maxWidth.value
+            val heightDp = maxHeight.value
+            val half = spec.size / 2f
             Box(
                 modifier = Modifier
                     .offset(
-                        x = spec.cx * maxWidth - sizeDp / 2,
-                        y = spec.cy * maxHeight - sizeDp / 2
+                        x = (spec.cx * widthDp - half).dp,
+                        y = (spec.cy * heightDp - half).dp
                     )
                     .requiredSize(sizeDp)
                     .rotate(spec.rotation)
