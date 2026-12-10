@@ -468,37 +468,14 @@ fun BrowserScreen(
                     indicator = {}
                 ) {
                     Box(Modifier.fillMaxSize()) {
-                        // Decorative M3 expressive shapes behind a frosted,
-                        // translucent file-list panel (same engine as the bar/sheet).
+                        // Sharp M3 wallpaper fills the whole area; every file row/card
+                        // frosts itself over it (Kyant backdrop).
                         val shapesBackdrop = rememberLayerBackdrop()
-                        val listFrost = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f)
                         DecorativeM3Shapes(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .layerBackdrop(shapesBackdrop)
                         )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(
-                                    if (blurEnabled) {
-                                        Modifier.drawBackdrop(
-                                            backdrop = shapesBackdrop,
-                                            shape = { RoundedCornerShape(0.dp) },
-                                            shadow = null,
-                                            effects = {
-                                                vibrancy()
-                                                blur(18.dp.toPx())
-                                            },
-                                            onDrawSurface = {
-                                                drawRect(listFrost)
-                                            }
-                                        )
-                                    } else {
-                                        Modifier.background(MaterialTheme.colorScheme.surface)
-                                    }
-                                )
-                        ) {
                         val upAction: (() -> Unit)? = if (vm.canGoUp()) {
                             { vm.navigateUp() }
                         } else {
@@ -513,7 +490,9 @@ fun BrowserScreen(
                                 onItemClick = handleItemClick,
                                 onItemLongClick = handleItemLongClick,
                                 onNavigateUp = upAction,
-                                onSelectionChange = vm::setSelection
+                                onSelectionChange = vm::setSelection,
+                                blurEnabled = blurEnabled,
+                                backdrop = shapesBackdrop
                             )
                             else -> FileGrid(
                                 state = state,
@@ -522,9 +501,10 @@ fun BrowserScreen(
                                 onItemLongClick = handleItemLongClick,
                                 onNavigateUp = upAction,
                                 equalShapes = equalShapes,
-                                onSelectionChange = vm::setSelection
+                                onSelectionChange = vm::setSelection,
+                                blurEnabled = blurEnabled,
+                                backdrop = shapesBackdrop
                             )
-                        }
                         }
                     }
                 }
@@ -1603,7 +1583,9 @@ internal fun FileList(
     onItemLongClick: (FileItem) -> Unit,
     onNavigateUp: (() -> Unit)? = null,
     enableThumbnails: Boolean = true,
-    onSelectionChange: (Set<String>) -> Unit = {}
+    onSelectionChange: (Set<String>) -> Unit = {},
+    blurEnabled: Boolean = true,
+    backdrop: Backdrop? = null
 ) {
     val extra = if (onNavigateUp != null) 1 else 0
     val longPressTick = remember { mutableIntStateOf(0) }
@@ -1634,7 +1616,9 @@ internal fun FileList(
                     index = 0,
                     count = state.items.size + 1,
                     onClick = onNavigateUp,
-                    modifier = Modifier.animateItem()
+                    modifier = Modifier.animateItem(),
+                    blurEnabled = blurEnabled,
+                    backdrop = backdrop
                 )
             }
         }
@@ -1654,7 +1638,9 @@ internal fun FileList(
                     longPressTick.value++
                 },
                 enableThumbnails = enableThumbnails,
-                modifier = Modifier.animateItem()
+                modifier = Modifier.animateItem(),
+                blurEnabled = blurEnabled,
+                backdrop = backdrop
             )
         }
         item { Spacer(Modifier.height(16.dp)) }
@@ -1670,7 +1656,9 @@ internal fun FileGrid(
     onNavigateUp: (() -> Unit)? = null,
     enableThumbnails: Boolean = true,
     equalShapes: Boolean = false,
-    onSelectionChange: (Set<String>) -> Unit = {}
+    onSelectionChange: (Set<String>) -> Unit = {},
+    blurEnabled: Boolean = true,
+    backdrop: Backdrop? = null
 ) {
     val extra = if (onNavigateUp != null) 1 else 0
     val longPressTick = remember { mutableIntStateOf(0) }
@@ -1699,7 +1687,7 @@ internal fun FileGrid(
     ) {
         if (onNavigateUp != null) {
             item(key = "parent-folder") {
-                ParentFolderCard(onClick = onNavigateUp, modifier = Modifier.animateItem())
+                ParentFolderCard(onClick = onNavigateUp, modifier = Modifier.animateItem(), blurEnabled = blurEnabled, backdrop = backdrop)
             }
         }
         itemsIndexed(state.items, key = { _, item -> item.file.absolutePath }) { index, item ->
@@ -1716,7 +1704,9 @@ internal fun FileGrid(
                 },
                 enableThumbnails = enableThumbnails,
                 equalShapes = equalShapes,
-                modifier = Modifier.animateItem()
+                modifier = Modifier.animateItem(),
+                blurEnabled = blurEnabled,
+                backdrop = backdrop
             )
         }
         item { Spacer(Modifier.height(16.dp)) }
@@ -1728,15 +1718,38 @@ private fun ParentFolderRow(
     index: Int,
     count: Int,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    blurEnabled: Boolean = true,
+    backdrop: Backdrop? = null
 ) {
+    val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
+    val frosted = blurEnabled && backdrop != null
+    val itemShape = shapes.shape
+    Box(
+        modifier = modifier
+            .then(
+                if (frosted && backdrop != null) {
+                    Modifier.drawBackdrop(
+                        backdrop = backdrop,
+                        shape = { itemShape },
+                        shadow = null,
+                        effects = {
+                            vibrancy()
+                            blur(18.dp.toPx())
+                        },
+                        onDrawSurface = {}
+                    )
+                } else Modifier
+            )
+            .clip(itemShape)
+    ) {
     SegmentedListItem(
         onClick = onClick,
-        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+        shapes = shapes,
         colors = ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (frosted) 0.55f else 1f)
         ),
-        modifier = modifier,
+        modifier = Modifier.fillMaxWidth(),
         leadingContent = {
             Box(
                 modifier = Modifier
@@ -1776,20 +1789,38 @@ private fun ParentFolderRow(
             overflow = TextOverflow.Ellipsis
         )
     }
+    }
 }
 
 @Composable
 private fun ParentFolderCard(
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    blurEnabled: Boolean = true,
+    backdrop: Backdrop? = null
 ) {
     val shape = RoundedCornerShape(16.dp)
+    val frosted = blurEnabled && backdrop != null
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (frosted) 0.55f else 1f),
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = shape,
         modifier = modifier
             .fillMaxWidth()
+            .then(
+                if (frosted && backdrop != null) {
+                    Modifier.drawBackdrop(
+                        backdrop = backdrop,
+                        shape = { shape },
+                        shadow = null,
+                        effects = {
+                            vibrancy()
+                            blur(18.dp.toPx())
+                        },
+                        onDrawSurface = {}
+                    )
+                } else Modifier
+            )
             .clip(shape)
             .combinedClickable(onClick = onClick)
     ) {
@@ -1835,18 +1866,45 @@ internal fun FileRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     enableThumbnails: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    blurEnabled: Boolean = true,
+    backdrop: Backdrop? = null
 ) {
+    val shapes = ListItemDefaults.segmentedShapes(index = index, count = count)
+    val itemShape = shapes.shape
+    val frosted = blurEnabled && backdrop != null
+    val base = if (selected) MaterialTheme.colorScheme.primaryContainer
+        else if (favorite) MaterialTheme.colorScheme.surfaceContainerHighest
+        else MaterialTheme.colorScheme.surfaceContainerHigh
+    val containerColor = base.copy(
+        alpha = if (frosted) (if (selected) 0.78f else if (favorite) 0.62f else 0.55f) else 1f
+    )
+    Box(
+        modifier = modifier
+            .then(
+                if (frosted && backdrop != null) {
+                    Modifier.drawBackdrop(
+                        backdrop = backdrop,
+                        shape = { itemShape },
+                        shadow = null,
+                        effects = {
+                            vibrancy()
+                            blur(18.dp.toPx())
+                        },
+                        onDrawSurface = {}
+                    )
+                } else Modifier
+            )
+            .clip(itemShape)
+    ) {
     SegmentedListItem(
         onClick = onClick,
         onLongClick = onLongClick,
-        shapes = ListItemDefaults.segmentedShapes(index = index, count = count),
+        shapes = shapes,
         colors = ListItemDefaults.segmentedColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer
-            else if (favorite) MaterialTheme.colorScheme.surfaceContainerHighest
-            else MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = containerColor
         ),
-        modifier = modifier,
+        modifier = Modifier.fillMaxWidth(),
         leadingContent = {
                 Box(
                     modifier = Modifier
@@ -1905,6 +1963,7 @@ internal fun FileRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
 }
 
 @Composable
@@ -1916,16 +1975,37 @@ private fun FileGridCard(
     onLongClick: () -> Unit,
     enableThumbnails: Boolean = true,
     equalShapes: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    blurEnabled: Boolean = true,
+    backdrop: Backdrop? = null
 ) {
     val shape = RoundedCornerShape(if (selected) 20.dp else 16.dp)
-    Box(modifier = modifier) {
-    Surface(
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer
+    val frosted = blurEnabled && backdrop != null
+    val base = if (selected) MaterialTheme.colorScheme.primaryContainer
         else if (favorite) MaterialTheme.colorScheme.surfaceContainerHighest
-        else MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-        else MaterialTheme.colorScheme.onSurface,
+        else MaterialTheme.colorScheme.surfaceContainerHigh
+    val contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+        else MaterialTheme.colorScheme.onSurface
+    Box(modifier = modifier
+        .then(
+            if (frosted && backdrop != null) {
+                Modifier.drawBackdrop(
+                    backdrop = backdrop,
+                    shape = { shape },
+                    shadow = null,
+                    effects = {
+                        vibrancy()
+                        blur(18.dp.toPx())
+                    },
+                    onDrawSurface = {}
+                )
+            } else Modifier
+        )
+        .clip(shape)
+    ) {
+    Surface(
+        color = base.copy(alpha = if (frosted) (if (selected) 0.78f else if (favorite) 0.62f else 0.55f) else 1f),
+        contentColor = contentColor,
         shape = shape,
         modifier = Modifier
             .fillMaxWidth()
