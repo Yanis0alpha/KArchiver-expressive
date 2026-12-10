@@ -2222,6 +2222,11 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
     val barSurface = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.48f)
     val frosted = blurEnabled && backdrop != null
     val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    // M3 paints the drag handle (4.dp + 22.dp vertical padding = 48.dp strip) ABOVE
+    // the content, inside the sheet Surface. A transparent container therefore leaves
+    // that strip unfrosted. Extend the frost 48.dp above the content slot and push
+    // the content back down by the same amount — the frost then spans the full sheet.
+    val handleStrip = 48.dp
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = if (frosted) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
@@ -2231,6 +2236,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .offset(y = -handleStrip)
                 .then(
                     if (frosted && backdrop != null) {
                         Modifier.drawBackdrop(
@@ -2249,6 +2255,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                         Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
                     }
                 )
+                .padding(top = handleStrip)
                 .clip(sheetShape)
         ) {
         Column(
