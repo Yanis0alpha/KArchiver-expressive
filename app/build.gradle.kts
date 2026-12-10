@@ -103,7 +103,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     implementation("androidx.compose.foundation:foundation:1.7.3")
     implementation(libs.androidx.compose.material3)
-    implementation("io.github.kyant0:backdrop:2.0.2")
+    implementation("io.github.kyant0:backdrop:2.0.1")
     implementation(libs.material)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.navigation3.ui)
