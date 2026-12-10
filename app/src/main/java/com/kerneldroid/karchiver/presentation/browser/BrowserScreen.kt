@@ -2247,7 +2247,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
         onDispose { }
     }
     val snapshot = rememberBlurredScreenSnapshot(enabled = blurEnabled, layer = screenCaptureLayer)
-    val tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (snapshot == null) 0.92f else 0.38f)
+    val tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (snapshot == null) 0.92f else 0.5f)
     val scrim = Color.Black.copy(alpha = 0.34f)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
