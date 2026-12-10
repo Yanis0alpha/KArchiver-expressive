@@ -54,8 +54,11 @@ fun rememberBlurredScreenSnapshot(enabled: Boolean = true): Bitmap? {
 }
 
 private fun blurBitmap(src: Bitmap): Bitmap {
-    // Downsample hard — this is a background, not a document.
-    val targetMax = 48
+    // Keep enough detail for the blur to be visible: downsample modestly,
+    // then blur for structure, not oblivion. A mostly-white screen blurred
+    // to a flat grey reads as 'no blur', so boost saturation around luma
+    // first — the same trick as the floating bar's vibrancy.
+    val targetMax = 160
     val scale = maxOf(1, maxOf(src.width, src.height) / targetMax)
     val w = maxOf(1, src.width / scale)
     val h = maxOf(1, src.height / scale)
@@ -64,8 +67,22 @@ private fun blurBitmap(src: Bitmap): Bitmap {
     small.getPixels(work, 0, w, 0, 0, w, h)
     small.recycle()
 
+    for (i in work.indices) {
+        val c = work[i]
+        val a = c and -0x1000000
+        val r = (c ushr 16) and 0xFF
+        val g = (c ushr 8) and 0xFF
+        val b = c and 0xFF
+        val luma = 0.2126f * r + 0.7152f * g + 0.0722f * b
+        val saturation = 1.5f
+        val nr = (luma + (r - luma) * saturation).toInt().coerceIn(0, 255)
+        val ng = (luma + (g - luma) * saturation).toInt().coerceIn(0, 255)
+        val nb = (luma + (b - luma) * saturation).toInt().coerceIn(0, 255)
+        work[i] = a or (nr shl 16) or (ng shl 8) or nb
+    }
+
     val tmp = IntArray(w * h)
-    val radius = maxOf(3, w / 8)
+    val radius = maxOf(4, w / 12)
     // Three box-blur passes ≈ gaussian blur.
     repeat(3) {
         boxBlurH(work, tmp, w, h, radius)
