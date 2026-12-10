@@ -39,7 +39,10 @@ fun rememberBlurredScreenSnapshot(enabled: Boolean = true): Bitmap? {
         if (!enabled) return@LaunchedEffect
         val captured = layer ?: return@LaunchedEffect
         snapshot?.recycle()
-        snapshot = runCatching { blurBitmap(captured.toImageBitmap().asAndroidBitmap()) }.getOrNull()
+        snapshot = runCatching {
+            // toImageBitmap() returns a HARDWARE bitmap; getPixels() needs a software copy.
+            blurBitmap(captured.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false))
+        }.getOrNull()
     }
     DisposableEffect(Unit) {
         onDispose {

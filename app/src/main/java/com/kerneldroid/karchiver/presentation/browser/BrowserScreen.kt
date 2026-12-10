@@ -64,8 +64,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.layer.rememberGraphicsLayer
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -81,6 +82,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -334,7 +336,16 @@ fun BrowserScreen(
     RoundedTopScaffold(
         modifier = Modifier.fillMaxSize().then(
             if (blurEnabled) {
-                Modifier.graphicsLayer { this.graphicsLayer = screenCaptureLayer }
+                Modifier.drawWithContent {
+                    screenCaptureLayer.record(
+                        density = this,
+                        layoutDirection = layoutDirection,
+                        size = IntSize(size.width.roundToInt(), size.height.roundToInt())
+                    ) {
+                        this@drawWithContent.drawContent()
+                    }
+                    drawLayer(screenCaptureLayer)
+                }
             } else {
                 Modifier
             }
