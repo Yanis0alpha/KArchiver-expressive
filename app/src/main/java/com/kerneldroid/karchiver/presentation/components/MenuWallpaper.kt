@@ -12,7 +12,6 @@ import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.vibrancy
 
 /**
  * Shared recorded wallpaper (decorative M3 Expressive shapes) for the current screen,
@@ -26,7 +25,12 @@ val LocalMenuBlurEnabled = staticCompositionLocalOf { true }
 
 /**
  * Frosted background clipped to [shape]: blurs the shared wallpaper behind it with the
- * same Kyant engine as the floating bar and the sort sheet. No-op when blur is disabled.
+ * same Kyant engine as the floating bar and the sort sheet, leaving the component's own
+ * translucent surface on top untouched. No-op when blur is disabled.
+ *
+ * No vibrancy() here on purpose: it boosts contrast/saturation at the silhouette and
+ * read as a light rim on the tiles' edges; a plain blur keeps the translucent surface
+ * the thing you see.
  */
 @Composable
 fun Modifier.menuWallpaperFrost(shape: Shape): Modifier {
@@ -38,7 +42,6 @@ fun Modifier.menuWallpaperFrost(shape: Shape): Modifier {
                 shape = { shape },
                 shadow = null,
                 effects = {
-                    vibrancy()
                     blur(18.dp.toPx())
                 },
                 onDrawSurface = {}
