@@ -1960,6 +1960,74 @@ private data class ExpressiveButtonGroupItem(
 
 // Connected round icon button group (Material 3 Expressive style):
 // squared inner corners, fully round outer corners.
+private data class ConnectedSelectionButton(
+    val label: String,
+    val icon: ImageVector? = null,
+    val selected: Boolean,
+    val onClick: () -> Unit
+)
+
+@Composable
+private fun ConnectedSelectionButtonGroup(
+    items: List<ConnectedSelectionButton>,
+    modifier: Modifier = Modifier
+) {
+    if (items.isEmpty()) return
+    Row(
+        modifier = modifier.height(40.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        items.forEachIndexed { index, item ->
+            val first = index == 0
+            val last = index == items.lastIndex
+            val shape = RoundedCornerShape(
+                topStart = if (first) 20.dp else 6.dp,
+                bottomStart = if (first) 20.dp else 6.dp,
+                topEnd = if (last) 20.dp else 6.dp,
+                bottomEnd = if (last) 20.dp else 6.dp
+            )
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                shape = shape,
+                color = if (item.selected) MaterialTheme.colorScheme.secondaryContainer
+                else MaterialTheme.colorScheme.surfaceContainerHighest
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(onClick = item.onClick),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        item.icon?.let { icon ->
+                            Icon(
+                                icon,
+                                contentDescription = null,
+                                tint = if (item.selected) MaterialTheme.colorScheme.onSecondaryContainer
+                                else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Text(
+                            item.label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (item.selected) MaterialTheme.colorScheme.onSecondaryContainer
+                            else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ExpressiveButtonGroup(
     items: List<ExpressiveButtonGroupItem>,
@@ -2217,11 +2285,18 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
         val window = (view.parent as? DialogWindowProvider)?.window
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             window?.setBackgroundBlurRadius(80)
+            window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            val density = view.resources.displayMetrics.density
+            window?.attributes = window?.attributes?.apply {
+                blurBehindRadius = (20f * density).toInt()
+            }
         }
         window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
         onDispose {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 window?.setBackgroundBlurRadius(0)
+                window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+                window?.attributes = window?.attributes?.apply { blurBehindRadius = 0 }
             }
         }
     }
@@ -2241,49 +2316,51 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(stringResource(R.string.browser_sort_and_view), style = MaterialTheme.typography.titleLarge)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SortBy.entries.forEachIndexed { index, sort ->
-                    SegmentedButton(
+            ConnectedSelectionButtonGroup(
+                modifier = Modifier.fillMaxWidth(),
+                items = SortBy.entries.map { sort ->
+                    ConnectedSelectionButton(
+                        label = sortLabel(sort),
                         selected = state.sortBy == sort,
-                        onClick = { vm.setSort(sort) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = SortBy.entries.size),
-                        label = { Text(sortLabel(sort), maxLines = 1) }
+                        onClick = { vm.setSort(sort) }
                     )
                 }
-            }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = state.ascending,
-                    onClick = { vm.setAscending(true) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    icon = { Icon(Icons.Filled.ArrowUpward, null) },
-                    label = { Text(stringResource(R.string.browser_sort_ascending), maxLines = 1) }
+            )
+            ConnectedSelectionButtonGroup(
+                modifier = Modifier.fillMaxWidth(),
+                items = listOf(
+                    ConnectedSelectionButton(
+                        label = stringResource(R.string.browser_sort_ascending),
+                        icon = Icons.Filled.ArrowUpward,
+                        selected = state.ascending,
+                        onClick = { vm.setAscending(true) }
+                    ),
+                    ConnectedSelectionButton(
+                        label = stringResource(R.string.browser_sort_descending),
+                        icon = Icons.Filled.ArrowDownward,
+                        selected = !state.ascending,
+                        onClick = { vm.setAscending(false) }
+                    )
                 )
-                SegmentedButton(
-                    selected = !state.ascending,
-                    onClick = { vm.setAscending(false) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    icon = { Icon(Icons.Filled.ArrowDownward, null) },
-                    label = { Text(stringResource(R.string.browser_sort_descending), maxLines = 1) }
-                )
-            }
+            )
             Text(stringResource(R.string.browser_view), style = MaterialTheme.typography.titleMedium)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = state.viewMode == ViewMode.LIST,
-                    onClick = { vm.setViewMode(ViewMode.LIST) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    icon = { Icon(Icons.Filled.ViewAgenda, null) },
-                    label = { Text(stringResource(R.string.view_list)) }
+            ConnectedSelectionButtonGroup(
+                modifier = Modifier.fillMaxWidth(),
+                items = listOf(
+                    ConnectedSelectionButton(
+                        label = stringResource(R.string.view_list),
+                        icon = Icons.Filled.ViewAgenda,
+                        selected = state.viewMode == ViewMode.LIST,
+                        onClick = { vm.setViewMode(ViewMode.LIST) }
+                    ),
+                    ConnectedSelectionButton(
+                        label = stringResource(R.string.view_grid),
+                        icon = Icons.Filled.GridView,
+                        selected = state.viewMode == ViewMode.GRID,
+                        onClick = { vm.setViewMode(ViewMode.GRID) }
+                    )
                 )
-                SegmentedButton(
-                    selected = state.viewMode == ViewMode.GRID,
-                    onClick = { vm.setViewMode(ViewMode.GRID) },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    icon = { Icon(Icons.Filled.GridView, null) },
-                    label = { Text(stringResource(R.string.view_grid)) }
-                )
-            }
+            )
         }
     }
 }

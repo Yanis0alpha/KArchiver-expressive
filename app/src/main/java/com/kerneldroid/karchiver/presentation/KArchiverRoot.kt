@@ -62,13 +62,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
+import com.skydoves.cloudy.Sky
+import com.skydoves.cloudy.cloudy
+import com.skydoves.cloudy.rememberSky
+import com.skydoves.cloudy.sky
 import com.kerneldroid.karchiver.R
 import com.kerneldroid.karchiver.data.AppSettings
 import com.kerneldroid.karchiver.data.NativeFallback
@@ -119,7 +116,7 @@ fun KArchiverRoot(
     val vm: BrowserViewModel = viewModel()
     val browserState by vm.state.collectAsStateWithLifecycle()
     val nativeFallbackActive by NativeFallback.active.collectAsStateWithLifecycle()
-    val hazeState = rememberHazeState()
+    val sky = rememberSky()
     val navController = rememberNavController()
     val motionScheme = MaterialTheme.motionScheme
     val recents by settingsRepo.recentFolders.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -268,7 +265,7 @@ fun KArchiverRoot(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .hazeSource(state = hazeState),
+            .sky(sky),
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { it },
@@ -450,7 +447,7 @@ fun KArchiverRoot(
     }
     if (barVisible) {
         FloatingExpressiveBar(
-            hazeState = hazeState,
+            sky = sky,
             currentRoute = currentRoute,
             onSelect = ::selectDestination,
             modifier = Modifier.align(Alignment.BottomCenter)
@@ -537,42 +534,35 @@ private val FloatingBarItems = listOf(
 )
 
 // Material 3 Expressive style floating navigation: frosted floating capsule with a
-// real backdrop blur (Haze). The active destination expands a secondaryContainer pill
+// real backdrop blur (Cloudy). The active destination expands a secondaryContainer pill
 // to reveal its icon + label; inactive destinations stay icon-only.
 @Composable
 private fun FloatingExpressiveBar(
-    hazeState: HazeState,
+    sky: Sky,
     currentRoute: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Floating bar: real backdrop blur (Haze). GPU RenderEffect on Android 12+,
-    // experimental CPU blur enabled on older releases, frosted tint on top.
-    val blurTint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.60f)
-    val fallbackTint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f)
-    val hazeStyle = HazeBlurStyle {
-        blurEnabled(true)
-        blurRadius(28.dp)
-        noiseFactor(0f)
-        backgroundColor(Color.Transparent)
-        colorEffects(listOf(HazeColorEffect.tint(blurTint)))
-        fallbackColorEffect(HazeColorEffect.tint(fallbackTint))
-    }
+    // Floating bar: real backdrop blur via Cloudy (GPU RenderEffect on Android 12+,
+    // translucent frosted tint scrim on Android 11 and below).
+    val barShape = RoundedCornerShape(28.dp)
     Surface(
         modifier = modifier
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .hazeBlur(
-                input = HazeInput.Backdrop(hazeState),
-                style = hazeStyle
+            .cloudy(
+                sky = sky,
+                radius = 32,
+                tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.62f),
+                shape = barShape
             )
+            .clip(barShape)
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
-                shape = RoundedCornerShape(28.dp)
+                shape = barShape
             ),
-        shape = RoundedCornerShape(28.dp),
+        shape = barShape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
         shadowElevation = 12.dp
