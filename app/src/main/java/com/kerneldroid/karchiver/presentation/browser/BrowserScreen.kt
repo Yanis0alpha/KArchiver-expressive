@@ -1960,74 +1960,6 @@ private data class ExpressiveButtonGroupItem(
 
 // Connected round icon button group (Material 3 Expressive style):
 // squared inner corners, fully round outer corners.
-private data class ConnectedSelectionButton(
-    val label: String,
-    val icon: ImageVector? = null,
-    val selected: Boolean,
-    val onClick: () -> Unit
-)
-
-@Composable
-private fun ConnectedSelectionButtonGroup(
-    items: List<ConnectedSelectionButton>,
-    modifier: Modifier = Modifier
-) {
-    if (items.isEmpty()) return
-    Row(
-        modifier = modifier.height(40.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        items.forEachIndexed { index, item ->
-            val first = index == 0
-            val last = index == items.lastIndex
-            val shape = RoundedCornerShape(
-                topStart = if (first) 20.dp else 6.dp,
-                bottomStart = if (first) 20.dp else 6.dp,
-                topEnd = if (last) 20.dp else 6.dp,
-                bottomEnd = if (last) 20.dp else 6.dp
-            )
-            Surface(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                shape = shape,
-                color = if (item.selected) MaterialTheme.colorScheme.secondaryContainer
-                else MaterialTheme.colorScheme.surfaceContainerHighest
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clickable(onClick = item.onClick),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        item.icon?.let { icon ->
-                            Icon(
-                                icon,
-                                contentDescription = null,
-                                tint = if (item.selected) MaterialTheme.colorScheme.onSecondaryContainer
-                                else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        Text(
-                            item.label,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (item.selected) MaterialTheme.colorScheme.onSecondaryContainer
-                            else MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
 @Composable
 private fun ExpressiveButtonGroup(
     items: List<ExpressiveButtonGroupItem>,
@@ -2316,51 +2248,86 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(stringResource(R.string.browser_sort_and_view), style = MaterialTheme.typography.titleLarge)
-            ConnectedSelectionButtonGroup(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                items = SortBy.entries.map { sort ->
-                    ConnectedSelectionButton(
-                        label = sortLabel(sort),
-                        selected = state.sortBy == sort,
-                        onClick = { vm.setSort(sort) }
-                    )
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+            ) {
+                SortBy.entries.forEachIndexed { index, sort ->
+                    ToggleButton(
+                        checked = state.sortBy == sort,
+                        onCheckedChange = { vm.setSort(sort) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics { role = Role.RadioButton },
+                        shapes = when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            SortBy.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        }
+                    ) {
+                        Text(sortLabel(sort), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
-            )
-            ConnectedSelectionButtonGroup(
+            }
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                items = listOf(
-                    ConnectedSelectionButton(
-                        label = stringResource(R.string.browser_sort_ascending),
-                        icon = Icons.Filled.ArrowUpward,
-                        selected = state.ascending,
-                        onClick = { vm.setAscending(true) }
-                    ),
-                    ConnectedSelectionButton(
-                        label = stringResource(R.string.browser_sort_descending),
-                        icon = Icons.Filled.ArrowDownward,
-                        selected = !state.ascending,
-                        onClick = { vm.setAscending(false) }
-                    )
-                )
-            )
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+            ) {
+                ToggleButton(
+                    checked = state.ascending,
+                    onCheckedChange = { vm.setAscending(true) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { role = Role.RadioButton },
+                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes()
+                ) {
+                    Icon(Icons.Filled.ArrowUpward, contentDescription = null)
+                    Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.browser_sort_ascending), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                ToggleButton(
+                    checked = !state.ascending,
+                    onCheckedChange = { vm.setAscending(false) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { role = Role.RadioButton },
+                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes()
+                ) {
+                    Icon(Icons.Filled.ArrowDownward, contentDescription = null)
+                    Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.browser_sort_descending), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
             Text(stringResource(R.string.browser_view), style = MaterialTheme.typography.titleMedium)
-            ConnectedSelectionButtonGroup(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                items = listOf(
-                    ConnectedSelectionButton(
-                        label = stringResource(R.string.view_list),
-                        icon = Icons.Filled.ViewAgenda,
-                        selected = state.viewMode == ViewMode.LIST,
-                        onClick = { vm.setViewMode(ViewMode.LIST) }
-                    ),
-                    ConnectedSelectionButton(
-                        label = stringResource(R.string.view_grid),
-                        icon = Icons.Filled.GridView,
-                        selected = state.viewMode == ViewMode.GRID,
-                        onClick = { vm.setViewMode(ViewMode.GRID) }
-                    )
-                )
-            )
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+            ) {
+                ToggleButton(
+                    checked = state.viewMode == ViewMode.LIST,
+                    onCheckedChange = { vm.setViewMode(ViewMode.LIST) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { role = Role.RadioButton },
+                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes()
+                ) {
+                    Icon(Icons.Filled.ViewAgenda, contentDescription = null)
+                    Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.view_list), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                ToggleButton(
+                    checked = state.viewMode == ViewMode.GRID,
+                    onCheckedChange = { vm.setViewMode(ViewMode.GRID) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .semantics { role = Role.RadioButton },
+                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes()
+                ) {
+                    Icon(Icons.Filled.GridView, contentDescription = null)
+                    Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.view_grid), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
         }
     }
 }
