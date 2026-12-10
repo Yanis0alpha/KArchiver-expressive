@@ -36,6 +36,9 @@ internal object Iso9660 {
 
     private data class Pvd(val lbs: Long, val rootLba: Long, val rootDataLength: Long, val rootExtAttr: Long)
 
+    /** Flat listing plus extents, for the writer's read-back verification pass. */
+    internal fun inspect(file: File): Pair<Long, List<IsoEntry>> = walk(file)
+
     /** Flat listing of the whole image; directories carry a trailing '/'. */
     fun list(file: File): PreviewListing {
         val (_, entries) = walk(file)
@@ -163,11 +166,14 @@ internal object Iso9660 {
             val pvd = ByteArray(512)
             raf.seek(base)
             raf.readFully(pvd)
-            val lbs = (pvd[120].toLong() and 0xFF) or ((pvd[121].toLong() and 0xFF) shl 8)
+            // Logical block size: 16-bit both-endian at BP 129 (ECMA-119 8.4.12)
+            val lbs = (pvd[128].toLong() and 0xFF) or ((pvd[129].toLong() and 0xFF) shl 8)
             if (lbs != 512L && lbs != 1024L && lbs != 2048L && lbs != 4096L) {
                 throw IllegalStateException("unsupported format: logical block size $lbs")
             }
-            val rootRecord = 148
+            // Root directory record at BP 157 (ECMA-119 8.4.16), follows the two
+            // location fields and the optional path-table locations.
+            val rootRecord = 156
             val rootLba = le32(pvd, rootRecord + 2)
             val rootDataLength = le32(pvd, rootRecord + 10)
             val rootExtAttr = (pvd[rootRecord + 1].toInt() and 0xFF).toLong()
