@@ -62,10 +62,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.skydoves.cloudy.Sky
-import com.skydoves.cloudy.cloudy
-import com.skydoves.cloudy.rememberSky
-import com.skydoves.cloudy.sky
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.drawscope.drawRect
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.vibrancy
+import com.kyant.backdrop.layerBackdrop
 import com.kerneldroid.karchiver.R
 import com.kerneldroid.karchiver.data.AppSettings
 import com.kerneldroid.karchiver.data.NativeFallback
@@ -116,7 +120,7 @@ fun KArchiverRoot(
     val vm: BrowserViewModel = viewModel()
     val browserState by vm.state.collectAsStateWithLifecycle()
     val nativeFallbackActive by NativeFallback.active.collectAsStateWithLifecycle()
-    val sky = rememberSky()
+    val backdrop = rememberLayerBackdrop()
     val navController = rememberNavController()
     val motionScheme = MaterialTheme.motionScheme
     val recents by settingsRepo.recentFolders.collectAsStateWithLifecycle(initialValue = emptyList())
@@ -257,7 +261,6 @@ fun KArchiverRoot(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .sky(sky)
     ) {
     val barVisible = !browserState.isSelectionMode
     NavHost(
@@ -265,7 +268,8 @@ fun KArchiverRoot(
         startDestination = RootRoute.BROWSER,
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
+            .background(MaterialTheme.colorScheme.surface)
+            .layerBackdrop(backdrop),
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { it },
@@ -447,7 +451,7 @@ fun KArchiverRoot(
     }
     if (barVisible) {
         FloatingExpressiveBar(
-            sky = sky,
+            backdrop = backdrop,
             currentRoute = currentRoute,
             onSelect = ::selectDestination,
             modifier = Modifier.align(Alignment.BottomCenter)
@@ -534,38 +538,40 @@ private val FloatingBarItems = listOf(
 )
 
 // Material 3 Expressive style floating navigation: frosted floating capsule with a
-// real backdrop blur (Cloudy). The active destination expands a secondaryContainer pill
+// real backdrop blur (Backdrop). The active destination expands a secondaryContainer pill
 // to reveal its icon + label; inactive destinations stay icon-only.
 @Composable
 private fun FloatingExpressiveBar(
-    sky: Sky,
+    backdrop: Backdrop,
     currentRoute: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Floating bar: real backdrop blur via Cloudy (GPU RenderEffect on Android 12+,
-    // translucent frosted tint scrim on Android 11 and below).
+    // Floating bar: Backdrop (Kyant) — recorded NavHost layer + RenderEffect blur.
     val barShape = RoundedCornerShape(28.dp)
-    Surface(
+    Box(
         modifier = modifier
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .cloudy(
-                sky = sky,
-                radius = 32,
-                tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.62f),
-                shape = barShape
+            .shadow(12.dp, barShape)
+            .drawBackdrop(
+                backdrop = backdrop,
+                shape = { barShape },
+                shadow = null,
+                effects = {
+                    vibrancy()
+                    blur(18.dp.toPx())
+                },
+                onDrawSurface = {
+                    drawRect(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.48f))
+                }
             )
             .clip(barShape)
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
                 shape = barShape
-            ),
-        shape = barShape,
-        color = Color.Transparent,
-        tonalElevation = 0.dp,
-        shadowElevation = 12.dp
+            )
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
