@@ -215,6 +215,7 @@ fun BrowserScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showOverflow by remember { mutableStateOf(false) }
     var propsFile by remember { mutableStateOf<File?>(null) }
+    var checksumFile by remember { mutableStateOf<File?>(null) }
     var openWithFile by remember { mutableStateOf<File?>(null) }
     var openWithApps by remember { mutableStateOf<List<ResolveInfo>>(emptyList()) }
     var pendingExtract by remember { mutableStateOf<File?>(null) }
@@ -560,6 +561,7 @@ fun BrowserScreen(
                         val singleInstallable = single?.takeIf {
                             !it.isDirectory && FormatRegistry.isApkInstallable(it.extension)
                         }
+                        val singleChecksummable = single?.takeIf { !it.isDirectory }
                         FileOverflowMenu(
                             expanded = showOverflow,
                             onDismiss = { showOverflow = false },
@@ -589,6 +591,9 @@ fun BrowserScreen(
                                         openWithFile = single
                                     }
                                 }
+                            },
+                            onChecksum = singleChecksummable?.let { f ->
+                                { checksumFile = f }
                             },
                             onInstallApk = singleInstallable?.let { apk ->
                                 {
@@ -710,6 +715,10 @@ fun BrowserScreen(
             )
         }
         PropertiesSheet(target = target, onDismiss = { propsFile = null })
+    }
+
+    checksumFile?.let { file ->
+        ChecksumDialog(file = file, onDismiss = { checksumFile = null })
     }
 
     val openWithTarget = openWithFile
@@ -1131,6 +1140,10 @@ fun BrowserScreen(
                             }
                         }
                     }
+                }
+                SheetActionRow(Icons.Filled.Fingerprint, stringResource(R.string.action_checksum)) {
+                    onExternalHandled()
+                    checksumFile = file
                 }
                 SheetActionRow(Icons.Filled.OpenInNew, stringResource(R.string.action_open_with)) {
                     scope.launch {

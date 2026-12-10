@@ -145,6 +145,8 @@ fun ArchiveExplorerRoute(
     var propsTarget by remember { mutableStateOf<String?>(null) }
     var pendingTreeCut by remember { mutableStateOf(false) }
     var openWithFile by remember { mutableStateOf<File?>(null) }
+    var checksumFile by remember { mutableStateOf<File?>(null) }
+    var checksumStagingDir by remember { mutableStateOf<File?>(null) }
     var openWithDir by remember { mutableStateOf<File?>(null) }
     var openWithApps by remember { mutableStateOf<List<ResolveInfo>>(emptyList()) }
     var compressStage by remember { mutableStateOf<File?>(null) }
@@ -361,6 +363,37 @@ fun ArchiveExplorerRoute(
         }
     }
 
+    fun checksumSelection() {
+        val path = state.selected.singleOrNull() ?: return
+        val row = rowsByPath[path] ?: return
+        if (row.isDir) return
+        scope.launch {
+            val dir = File(context.cacheDir, "explorer-checksum-" + System.nanoTime())
+            withContext(Dispatchers.IO) { dir.mkdirs() }
+            if (!extractPaths(listOf(path), dir)) {
+                withContext(Dispatchers.IO) { runCatching { dir.deleteRecursively() } }
+                addError = context.getString(R.string.checksum_failed)
+                return@launch
+            }
+            val staged = File(dir, path.trimStart('/'))
+            if (!staged.isFile) {
+                withContext(Dispatchers.IO) { runCatching { dir.deleteRecursively() } }
+                addError = context.getString(R.string.checksum_failed)
+                return@launch
+            }
+            checksumStagingDir = dir
+            checksumFile = staged
+        }
+    }
+
+    fun dismissChecksum() {
+        checksumFile = null
+        checksumStagingDir?.let { dir ->
+            checksumStagingDir = null
+            scope.launch { withContext(Dispatchers.IO) { runCatching { dir.deleteRecursively() } } }
+        }
+    }
+
     fun installSelection() {
         val path = state.selected.singleOrNull() ?: return
         val row = rowsByPath[path] ?: return
@@ -497,6 +530,12 @@ fun ArchiveExplorerRoute(
         val row = path?.let { rowsByPath[it] }
         path != null && row != null && !row.isDir &&
             FormatRegistry.isApkInstallable(row.displayName.substringAfterLast('.', ""))
+    }
+
+    val checksumSelectionEnabled = run {
+        val path = state.selected.singleOrNull()
+        val row = path?.let { rowsByPath[it] }
+        path != null && row != null && !row.isDir
     }
 
     val handleItemClick: (FileItem) -> Unit = { item ->
@@ -698,6 +737,7 @@ fun ArchiveExplorerRoute(
                                 onShare = { shareSelection() },
                                 onOpenWith = { openWithSelection() },
                                 onInstallApk = if (installSelectionEnabled) ({ installSelection() }) else null,
+                                onChecksum = if (checksumSelectionEnabled) ({ checksumSelection() }) else null,
                                 onCopyPath = { copyPaths(context, selectedVirtualFiles(), quoteCopyPath) }
                             )
                         }
@@ -739,6 +779,7 @@ fun ArchiveExplorerRoute(
                                         onShare = { shareSelection() },
                                         onOpenWith = { openWithSelection() },
                                         onInstallApk = if (installSelectionEnabled) ({ installSelection() }) else null,
+                                        onChecksum = if (checksumSelectionEnabled) ({ checksumSelection() }) else null,
                                         onCopyPath = { copyPaths(context, selectedVirtualFiles(), quoteCopyPath) }
                                     )
                                 }
@@ -889,6 +930,10 @@ fun ArchiveExplorerRoute(
             )
         }
         PropertiesSheet(target = targetProps, onDismiss = { propsTarget = null })
+    }
+
+    checksumFile?.let { file ->
+        ChecksumDialog(file = file, onDismiss = { dismissChecksum() })
     }
 
     val openWithTarget = openWithFile
