@@ -55,7 +55,7 @@ fun rememberBlurredScreenSnapshot(enabled: Boolean = true): Bitmap? {
 
 private fun blurBitmap(src: Bitmap): Bitmap {
     // Downsample hard — this is a background, not a document.
-    val targetMax = 64
+    val targetMax = 48
     val scale = maxOf(1, maxOf(src.width, src.height) / targetMax)
     val w = maxOf(1, src.width / scale)
     val h = maxOf(1, src.height / scale)
@@ -65,7 +65,7 @@ private fun blurBitmap(src: Bitmap): Bitmap {
     small.recycle()
 
     val tmp = IntArray(w * h)
-    val radius = maxOf(2, w / 12)
+    val radius = maxOf(3, w / 8)
     // Three box-blur passes ≈ gaussian blur.
     repeat(3) {
         boxBlurH(work, tmp, w, h, radius)
@@ -148,18 +148,10 @@ fun BlurredSheetBackground(
             val dstW = size.width
             val dstH = size.height
             if (dstW <= 0f || dstH <= 0f) return@Canvas
-            val srcW = bmp.width.toFloat()
-            val srcH = bmp.height.toFloat()
-            val scale = maxOf(dstW / srcW, dstH / srcH)
-            val cropW = (dstW / scale).toInt().coerceIn(1, bmp.width)
-            val cropH = (dstH / scale).toInt().coerceIn(1, bmp.height)
-            val srcX = ((bmp.width - cropW) / 2).coerceAtLeast(0)
-            // Bottom-align: the sheet sits at the bottom of the screen.
-            val srcY = (bmp.height - cropH).coerceAtLeast(0)
+            // Stretch the heavily-blurred thumbnail over the whole background:
+            // uniform frosted look top to bottom, no seams against the handle strip.
             drawImage(
                 image = bmp.asImageBitmap(),
-                srcOffset = IntOffset(srcX, srcY),
-                srcSize = IntSize(cropW, cropH),
                 dstOffset = IntOffset.Zero,
                 dstSize = IntSize(dstW.toInt(), dstH.toInt()),
                 filterQuality = FilterQuality.High
