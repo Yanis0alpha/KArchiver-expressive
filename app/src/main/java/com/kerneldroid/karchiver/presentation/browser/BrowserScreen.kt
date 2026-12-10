@@ -9,7 +9,6 @@ package com.kerneldroid.karchiver.presentation.browser
 import android.os.Environment
 import android.text.format.Formatter
 import android.content.pm.ResolveInfo
-import android.os.Build
 import android.graphics.drawable.ColorDrawable
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.platform.LocalView
@@ -100,6 +99,8 @@ import com.kerneldroid.karchiver.presentation.LocalQuoteCopyPath
 import com.kerneldroid.karchiver.presentation.components.CreateFabMenu
 import com.kerneldroid.karchiver.presentation.components.CreateKind
 import com.kerneldroid.karchiver.presentation.components.CreateNameDialog
+import com.kerneldroid.karchiver.presentation.components.BlurredSheetBackground
+import com.kerneldroid.karchiver.presentation.components.rememberBlurredScreenSnapshot
 import com.kerneldroid.karchiver.presentation.components.FileSearchField
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
 import com.kerneldroid.karchiver.presentation.components.ScrollTopButton
@@ -2212,34 +2213,28 @@ private fun FolderPickerDialog(
 
 @Composable
 private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: () -> Unit) {
+    // The sheet is a separate dialog window, so Backdrop cannot blur through it.
+    // Static frosted background instead: blurred capture of the screen.
     val view = LocalView.current
     DisposableEffect(Unit) {
         val window = (view.parent as? DialogWindowProvider)?.window
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            window?.setBackgroundBlurRadius(80)
-            window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            val density = view.resources.displayMetrics.density
-            window?.attributes = window?.attributes?.apply {
-                blurBehindRadius = (20f * density).toInt()
-            }
-        }
         window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
-        onDispose {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                window?.setBackgroundBlurRadius(0)
-                window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                window?.attributes = window?.attributes?.apply { blurBehindRadius = 0 }
-            }
-        }
+        onDispose { }
     }
-    val frosted = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.58f)
+    val snapshot = rememberBlurredScreenSnapshot()
+    val tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (snapshot == null) 0.92f else 0.55f)
     val scrim = Color.Black.copy(alpha = 0.34f)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = frosted,
+        containerColor = Color.Transparent,
         scrimColor = scrim,
         tonalElevation = 0.dp
     ) {
+        BlurredSheetBackground(
+            snapshot = snapshot,
+            tint = tint,
+            modifier = Modifier.fillMaxWidth()
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2318,6 +2313,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                     Text(stringResource(R.string.view_grid), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+        }
         }
     }
 }
