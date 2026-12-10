@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.core.content.FileProvider
 import com.kerneldroid.karchiver.R
 import java.io.File
 import java.util.zip.ZipFile
@@ -51,6 +52,21 @@ object ApkInstaller {
     }
 
     /**
+     * Launch the system package installer straight from the user gesture with an
+     * ACTION_VIEW intent. Most reliable path for a single .apk; the system
+     * installer UI opens immediately. Falls back to the session flow on devices
+     * with no handler.
+     */
+    fun installApkDirect(context: Context, apk: File): Result<Unit> = runCatching {
+        if (!ensureUnknownSources(context)) throw NotGrantedException()
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", apk)
+        val intent = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }
+
+    /**
      * Install any supported package file: a plain `.apk`, or a split-bundle
      * container (`.apks` / `.xapk` / `.apkm`) whose APKs are staged and committed
      * together. `.aab` is not installable directly and is rejected.
@@ -58,7 +74,14 @@ object ApkInstaller {
     fun installAny(context: Context, file: File): Result<Unit> = runCatching {
         if (!ensureUnknownSources(context)) throw NotGrantedException()
         when (file.extension.lowercase()) {
-            "apk" -> installApks(context, listOf(file)).getOrThrow()
+            "apk" -> {
+                val direct = installApkDirect(context, file)
+                if (direct.isFailure && direct.exceptionOrNull() is android.content.ActivityNotFoundException) {
+                    installApks(context, listOf(file)).getOrThrow()
+                } else {
+                    direct.getOrThrow()
+                }
+            }
             "apks", "xapk", "apkm" -> {
                 val dir = File(context.cacheDir, "apk-install-" + System.nanoTime())
                 if (!dir.mkdirs()) throw java.io.IOException("Cannot create temp dir")
@@ -128,16 +151,33 @@ object ApkInstaller {
     }
 }
 
-/** Reports the outcome of an install session with a toast. */
+/** Reports the outcome of an install session. */
 class ApkInstallResultReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ApkInstaller.ACTION_INSTALL_RESULT) return
         when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, Int.MIN_VALUE)) {
             PackageInstaller.STATUS_SUCCESS ->
                 Toast.makeText(context.applicationContext, R.string.apk_installed, Toast.LENGTH_SHORT).show()
-            PackageInstaller.STATUS_PENDING_USER_ACTION -> Unit // System shows its own confirmation UI.
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                // The system does NOT launch the confirmation UI on its own: the
+                // session callback carries the installer Activity in EXTRA_INTENT
+                // and the caller is responsible for starting it.
+                val confirm = confirmIntentOf(intent)
+                if (confirm != null) {
+                    confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { context.startActivity(confirm) }
+                }
+            }
             else ->
                 Toast.makeText(context.applicationContext, R.string.apk_install_failed, Toast.LENGTH_LONG).show()
         }
     }
+
+    @Suppress("DEPRECATION")
+    private fun confirmIntentOf(intent: Intent): Intent? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra(PackageInstaller.EXTRA_INTENT, Intent::class.java)
+        } else {
+            intent.getParcelableExtra(PackageInstaller.EXTRA_INTENT)
+        }
 }
