@@ -2219,29 +2219,65 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
     // The dialog window shares the screen coordinate space, so the blur lines up
     // with what is actually behind the sheet. Falls back to an opaque sheet when
     // blur is disabled or no backdrop is available.
+    //
+    // M3 draws its default drag handle ABOVE the content, so a single frosted Box
+    // cannot cover the whole sheet. Instead the default handle is replaced by one
+    // that paints the same frost over its own strip; content paints the rest, so
+    // the blur is continuous from the rounded top edge to the bottom.
     val barSurface = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.48f)
     val frosted = blurEnabled && backdrop != null
     val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    // M3 paints the drag handle (4.dp + 22.dp vertical padding = 48.dp strip) ABOVE
-    // the content, inside the sheet Surface. A transparent container therefore leaves
-    // that strip unfrosted. Extend the frost 48.dp above the content slot and push
-    // the content back down by the same amount — the frost then spans the full sheet.
-    val handleStrip = 48.dp
+    val surface = MaterialTheme.colorScheme.surfaceContainer
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = if (frosted) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = if (frosted) Color.Transparent else surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 0.dp
+        tonalElevation = 0.dp,
+        dragHandle = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .then(
+                        if (frosted && backdrop != null) {
+                            Modifier.drawBackdrop(
+                                backdrop = backdrop,
+                                shape = { sheetShape },
+                                shadow = null,
+                                effects = {
+                                    vibrancy()
+                                    blur(18.dp.toPx())
+                                },
+                                onDrawSurface = {
+                                    drawRect(barSurface)
+                                }
+                            )
+                        } else {
+                            Modifier.background(surface)
+                        }
+                    )
+                    .clip(sheetShape)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .size(width = 32.dp, height = 4.dp)
+                        .background(
+                            MaterialTheme.colorScheme.onSurfaceVariant,
+                            RoundedCornerShape(2.dp)
+                        )
+                )
+            }
+        }
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .offset(y = -handleStrip)
                 .then(
                     if (frosted && backdrop != null) {
                         Modifier.drawBackdrop(
                             backdrop = backdrop,
-                            shape = { sheetShape },
+                            shape = { RoundedCornerShape(0.dp) },
                             shadow = null,
                             effects = {
                                 vibrancy()
@@ -2252,11 +2288,9 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                             }
                         )
                     } else {
-                        Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                        Modifier.background(surface)
                     }
                 )
-                .padding(top = handleStrip)
-                .clip(sheetShape)
         ) {
         Column(
             modifier = Modifier
