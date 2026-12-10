@@ -305,7 +305,9 @@ fun KArchiverRoot(
                 onExternalHandled = { externalSheetFile = null },
                 barLifted = barLifted,
                 onToggleBar = { barLifted = !barLifted },
-                onOpenSettings = { navController.navigate(RootRoute.SETTINGS) }
+                onOpenSettings = { navController.navigate(RootRoute.SETTINGS) },
+                blurEnabled = settings?.blurEnabled != false,
+                backdrop = backdrop
             )
         }
         composable(RootRoute.HOME) {

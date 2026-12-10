@@ -25,7 +25,7 @@
     <string name="settings_dynamic_color_requires">Requires Android 12 or newer</string>
     <string name="settings_custom_color">Custom color</string>
     <string name="settings_blur">Background blur</string>
-    <string name="settings_blur_subtitle">Frosted blur behind the floating bar</string>
+    <string name="settings_blur_subtitle">Frosted blur behind the floating bar and bottom sheets</string>
     <string name="settings_palette_dynamic">Dynamic</string>
     <string name="settings_palette_custom">Custom</string>
     <string name="settings_seed_red">Red</string>

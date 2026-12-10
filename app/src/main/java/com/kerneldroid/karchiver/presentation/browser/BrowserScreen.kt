@@ -98,6 +98,10 @@ import com.kerneldroid.karchiver.presentation.components.CreateKind
 import com.kerneldroid.karchiver.presentation.components.CreateNameDialog
 import com.kerneldroid.karchiver.presentation.components.FileSearchField
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.vibrancy
 import com.kerneldroid.karchiver.presentation.components.ScrollTopButton
 import com.kerneldroid.karchiver.presentation.components.detectBarHold
 import com.kerneldroid.karchiver.data.storage.AppVolume
@@ -132,7 +136,9 @@ fun BrowserScreen(
     onExternalHandled: () -> Unit = {},
     barLifted: Boolean,
     onToggleBar: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    blurEnabled: Boolean = true,
+    backdrop: Backdrop? = null
 ) {
     val quoteCopyPath = LocalQuoteCopyPath.current
     val state by vm.state.collectAsStateWithLifecycle()
@@ -590,7 +596,7 @@ fun BrowserScreen(
     }
 
     if (showSortSheet) {
-        SortSheet(state = state, vm = vm, onDismiss = { showSortSheet = false })
+        SortSheet(state = state, vm = vm, onDismiss = { showSortSheet = false }, blurEnabled = blurEnabled, backdrop = backdrop)
     }
 
     if (showVolumePicker) {
@@ -2207,13 +2213,44 @@ private fun FolderPickerDialog(
 }
 
 @Composable
-private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: () -> Unit) {
+private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: () -> Unit, blurEnabled: Boolean = true, backdrop: Backdrop? = null) {
+    // Same Kyant backdrop engine as the floating bar: the NavHost layer is recorded
+    // once at the app root; drawBackdrop blurs that recording behind the sheet.
+    // The dialog window shares the screen coordinate space, so the blur lines up
+    // with what is actually behind the sheet. Falls back to an opaque sheet when
+    // blur is disabled or no backdrop is available.
+    val barSurface = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.48f)
+    val frosted = blurEnabled && backdrop != null
+    val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = if (frosted) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 0.dp
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (frosted && backdrop != null) {
+                        Modifier.drawBackdrop(
+                            backdrop = backdrop,
+                            shape = { sheetShape },
+                            shadow = null,
+                            effects = {
+                                vibrancy()
+                                blur(18.dp.toPx())
+                            },
+                            onDrawSurface = {
+                                drawRect(barSurface)
+                            }
+                        )
+                    } else {
+                        Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                    }
+                )
+                .clip(sheetShape)
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2292,6 +2329,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                     Text(stringResource(R.string.view_grid), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+        }
         }
     }
 }
