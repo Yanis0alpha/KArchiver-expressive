@@ -87,6 +87,7 @@
     <string name="browser_menu">菜单</string>
     <string name="browser_show_progress">显示进度</string>
     <string name="browser_sort_and_view">排序与视图</string>
+    <string name="sheet_drag_handle">拖动手柄</string>
     <string name="browser_selected_count">已选择：%1$d</string>
     <string name="browser_deselect_all">取消全选</string>
     <string name="browser_more_actions">更多操作</string>

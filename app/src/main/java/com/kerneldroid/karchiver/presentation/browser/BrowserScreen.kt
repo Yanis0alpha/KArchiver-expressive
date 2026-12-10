@@ -2228,47 +2228,16 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
     val frosted = blurEnabled && backdrop != null
     val sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     val surface = MaterialTheme.colorScheme.surfaceContainer
+    val handleDescription = stringResource(R.string.sheet_drag_handle)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = if (frosted) Color.Transparent else surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 0.dp,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .then(
-                        if (frosted && backdrop != null) {
-                            Modifier.drawBackdrop(
-                                backdrop = backdrop,
-                                shape = { sheetShape },
-                                shadow = null,
-                                effects = {
-                                    vibrancy()
-                                    blur(18.dp.toPx())
-                                },
-                                onDrawSurface = {
-                                    drawRect(barSurface)
-                                }
-                            )
-                        } else {
-                            Modifier.background(surface)
-                        }
-                    )
-                    .clip(sheetShape)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(width = 32.dp, height = 4.dp)
-                        .background(
-                            MaterialTheme.colorScheme.onSurfaceVariant,
-                            RoundedCornerShape(2.dp)
-                        )
-                )
-            }
-        }
+        // One single frosted surface for the whole sheet - the pill below is drawn
+        // inside it. (Splitting handle-strip and content into two frosted surfaces
+        // made the sheet read as two stacked components.)
+        dragHandle = null
     ) {
         Box(
             modifier = Modifier
@@ -2277,7 +2246,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                     if (frosted && backdrop != null) {
                         Modifier.drawBackdrop(
                             backdrop = backdrop,
-                            shape = { RoundedCornerShape(0.dp) },
+                            shape = { sheetShape },
                             shadow = null,
                             effects = {
                                 vibrancy()
@@ -2291,6 +2260,7 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                         Modifier.background(surface)
                     }
                 )
+                .clip(sheetShape)
         ) {
         Column(
             modifier = Modifier
@@ -2299,6 +2269,22 @@ private fun SortSheet(state: BrowserUiState, vm: BrowserViewModel, onDismiss: ()
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 32.dp, height = 4.dp)
+                        .background(
+                            MaterialTheme.colorScheme.onSurfaceVariant,
+                            RoundedCornerShape(2.dp)
+                        )
+                        .semantics { contentDescription = handleDescription }
+                )
+            }
             Text(stringResource(R.string.browser_sort_and_view), style = MaterialTheme.typography.titleLarge)
             Row(
                 modifier = Modifier.fillMaxWidth(),

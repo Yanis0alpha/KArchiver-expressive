@@ -108,6 +108,7 @@
     <string name="browser_menu">Меню</string>
     <string name="browser_show_progress">Показать прогресс</string>
     <string name="browser_sort_and_view">Сортировка и вид</string>
+    <string name="sheet_drag_handle">Перетащите, чтобы переместить</string>
     <string name="browser_selected_count">Выбрано: %1$d</string>
     <string name="browser_deselect_all">Снять выделение</string>
     <string name="browser_more_actions">Другие действия</string>
