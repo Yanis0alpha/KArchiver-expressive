@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.OpenInNew
@@ -91,7 +92,8 @@ fun FileOverflowMenu(
     onCopyPath: () -> Unit,
     onOpenAsArchive: (() -> Unit)? = null,
     onInstallApk: (() -> Unit)? = null,
-    onChecksum: (() -> Unit)? = null
+    onChecksum: (() -> Unit)? = null,
+    onZipComment: (() -> Unit)? = null
 ) {
     DropdownMenuPopup(
         expanded = expanded,
@@ -136,6 +138,13 @@ fun FileOverflowMenu(
                     text = { Text(stringResource(R.string.action_open_as_archive)) },
                     trailingIcon = { Icon(Icons.Filled.Visibility, null, Modifier.size(20.dp)) },
                     onClick = { onDismiss(); onOpenAsArchive() }
+                )
+            }
+            if (onZipComment != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_comment)) },
+                    trailingIcon = { Icon(Icons.Filled.Description, null, Modifier.size(20.dp)) },
+                    onClick = { onDismiss(); onZipComment() }
                 )
             }
             if (onChecksum != null) {

@@ -41,4 +41,10 @@
     <string name="checksum_computing">Calculating…</string>
     <string name="checksum_failed">Couldn’t compute the checksum</string>
     <string name="checksum_copy">Copy hash</string>
+    <string name="action_comment">Comment</string>
+    <string name="comment_placeholder">Archive comment…</string>
+    <string name="comment_hint">Leave empty to remove the comment</string>
+    <string name="comment_failed">Couldn’t write the comment</string>
+    <string name="comment_saved">Comment saved</string>
+    <string name="comment_too_long">Comment too long (max 64 KB)</string>
 </resources>

@@ -41,4 +41,10 @@
     <string name="checksum_computing">计算中…</string>
     <string name="checksum_failed">无法计算校验和</string>
     <string name="checksum_copy">复制哈希值</string>
+    <string name="action_comment">注释</string>
+    <string name="comment_placeholder">归档注释…</string>
+    <string name="comment_hint">留空以删除注释</string>
+    <string name="comment_failed">无法保存注释</string>
+    <string name="comment_saved">注释已保存</string>
+    <string name="comment_too_long">注释过长（最多 64 KB）</string>
 </resources>

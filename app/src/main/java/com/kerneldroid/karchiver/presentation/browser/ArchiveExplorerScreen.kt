@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -66,6 +67,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -93,6 +95,7 @@ import com.kerneldroid.karchiver.data.CompressionLevels
 import com.kerneldroid.karchiver.data.FileItem
 import com.kerneldroid.karchiver.data.FormatRegistry
 import com.kerneldroid.karchiver.data.ApkInstaller
+import com.kerneldroid.karchiver.data.ZipComment
 import com.kerneldroid.karchiver.presentation.components.LocalMenuWallpaperBackdrop
 import com.kerneldroid.karchiver.presentation.components.LocalMenuBlurEnabled
 import com.kerneldroid.karchiver.data.SettingsRepository
@@ -622,6 +625,33 @@ fun ArchiveExplorerRoute(
             },
             onOpenVolumes = {}
         )
+        if (ZipComment.isEditable(archive.extension)) {
+            val archiveComment by produceState<String?>(initialValue = null, archive.absolutePath) {
+                value = withContext(Dispatchers.IO) { ZipComment.read(archive).getOrNull() }
+            }
+            archiveComment?.let { comment ->
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Filled.Description, null, Modifier.size(18.dp))
+                        Text(
+                            text = comment,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
         if (state.isLoading) {
             LinearWavyProgressIndicator(Modifier.fillMaxWidth())
         }

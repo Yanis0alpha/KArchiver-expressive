@@ -86,6 +86,7 @@ import com.kerneldroid.karchiver.data.ConflictPolicy
 import com.kerneldroid.karchiver.data.FileItem
 import com.kerneldroid.karchiver.data.FormatRegistry
 import com.kerneldroid.karchiver.data.ApkInstaller
+import com.kerneldroid.karchiver.data.ZipComment
 import com.kerneldroid.karchiver.data.FileSystemRepository
 import com.kerneldroid.karchiver.data.isRarArchive
 import com.kerneldroid.karchiver.data.SortBy
@@ -212,6 +213,7 @@ fun BrowserScreen(
     var showOverflow by remember { mutableStateOf(false) }
     var propsFile by remember { mutableStateOf<File?>(null) }
     var checksumFile by remember { mutableStateOf<File?>(null) }
+    var commentFile by remember { mutableStateOf<File?>(null) }
     var openWithFile by remember { mutableStateOf<File?>(null) }
     var openWithApps by remember { mutableStateOf<List<ResolveInfo>>(emptyList()) }
     var pendingExtract by remember { mutableStateOf<File?>(null) }
@@ -558,6 +560,9 @@ fun BrowserScreen(
                             !it.isDirectory && FormatRegistry.isApkInstallable(it.extension)
                         }
                         val singleChecksummable = single?.takeIf { !it.isDirectory }
+                        val singleCommentable = single?.takeIf {
+                            !it.isDirectory && ZipComment.isEditable(it.extension)
+                        }
                         FileOverflowMenu(
                             expanded = showOverflow,
                             onDismiss = { showOverflow = false },
@@ -590,6 +595,9 @@ fun BrowserScreen(
                             },
                             onChecksum = singleChecksummable?.let { f ->
                                 { checksumFile = f }
+                            },
+                            onZipComment = singleCommentable?.let { f ->
+                                { commentFile = f }
                             },
                             onInstallApk = singleInstallable?.let { apk ->
                                 {
@@ -715,6 +723,22 @@ fun BrowserScreen(
 
     checksumFile?.let { file ->
         ChecksumDialog(file = file, onDismiss = { checksumFile = null }, blurEnabled = blurEnabled, backdrop = backdrop)
+    }
+    commentFile?.let { file ->
+        ZipCommentSheet(
+            file = file,
+            onDismiss = { commentFile = null },
+            blurEnabled = blurEnabled,
+            backdrop = backdrop,
+            onSaved = { r ->
+                scope.launch {
+                    snackbar.showSnackbar(
+                        context.getString(if (r.isSuccess) R.string.comment_saved else R.string.comment_failed)
+                    )
+                }
+                commentFile = null
+            }
+        )
     }
 
     val openWithTarget = openWithFile
@@ -1140,6 +1164,12 @@ fun BrowserScreen(
                 SheetActionRow(Icons.Filled.Fingerprint, stringResource(R.string.action_checksum)) {
                     onExternalHandled()
                     checksumFile = file
+                }
+                if (ZipComment.isEditable(file.extension)) {
+                    SheetActionRow(Icons.Filled.Description, stringResource(R.string.action_comment)) {
+                        onExternalHandled()
+                        commentFile = file
+                    }
                 }
                 SheetActionRow(Icons.Filled.OpenInNew, stringResource(R.string.action_open_with)) {
                     scope.launch {

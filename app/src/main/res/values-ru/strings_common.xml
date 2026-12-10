@@ -41,4 +41,10 @@
     <string name="checksum_computing">Вычисление…</string>
     <string name="checksum_failed">Не удалось вычислить сумму</string>
     <string name="checksum_copy">Копировать хеш</string>
+    <string name="action_comment">Комментарий</string>
+    <string name="comment_placeholder">Комментарий к архиву…</string>
+    <string name="comment_hint">Оставьте пустым, чтобы удалить комментарий</string>
+    <string name="comment_failed">Не удалось сохранить комментарий</string>
+    <string name="comment_saved">Комментарий сохранён</string>
+    <string name="comment_too_long">Слишком длинный комментарий (макс. 64 КБ)</string>
 </resources>
