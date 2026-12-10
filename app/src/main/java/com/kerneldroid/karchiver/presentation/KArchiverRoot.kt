@@ -63,6 +63,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -449,6 +450,7 @@ fun KArchiverRoot(
     }
     if (barVisible) {
         FloatingExpressiveBar(
+            hazeState = hazeState,
             currentRoute = currentRoute,
             onSelect = ::selectDestination,
             modifier = Modifier.align(Alignment.BottomCenter)
@@ -534,28 +536,27 @@ private val FloatingBarItems = listOf(
     FloatingBarItem(RootRoute.SETTINGS, R.string.library_drawer_settings, Icons.Filled.Settings)
 )
 
-// Material 3 Expressive style floating navigation: no container, transparent so the
-// content scrolls behind it. The active destination expands a secondaryContainer pill
+// Material 3 Expressive style floating navigation: frosted floating capsule with a
+// real backdrop blur (Haze). The active destination expands a secondaryContainer pill
 // to reveal its icon + label; inactive destinations stay icon-only.
 @Composable
 private fun FloatingExpressiveBar(
+    hazeState: HazeState,
     currentRoute: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Floating bar: real backdrop blur (Haze). GPU RenderEffect on Android 12+,
     // experimental CPU blur enabled on older releases, frosted tint on top.
+    val blurTint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f)
+    val fallbackTint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.80f)
     val hazeStyle = HazeBlurStyle {
         blurEnabled(true)
         blurRadius(20.dp)
         noiseFactor(0f)
         backgroundColor(Color.Transparent)
-        colorEffects(
-            listOf(HazeColorEffect.tint(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f)))
-        )
-        fallbackColorEffect(
-            HazeColorEffect.tint(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.80f))
-        )
+        colorEffects(listOf(HazeColorEffect.tint(blurTint)))
+        fallbackColorEffect(HazeColorEffect.tint(fallbackTint))
     }
     Surface(
         modifier = modifier
