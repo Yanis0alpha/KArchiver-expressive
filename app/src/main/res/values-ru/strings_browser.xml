@@ -122,7 +122,6 @@
     <string name="browser_storage_volumes">Носители</string>
     <string name="browser_no_volumes">Носители не найдены</string>
     <string name="browser_volumes_pinned">Закреплено</string>
-    <string name="browser_volumes_suggestions">Быстрое добавление</string>
     <string name="browser_pin_current">Закрепить текущее расположение</string>
     <string name="browser_unpin">Открепить</string>
     <string name="browser_pinned_missing">Закреплённое расположение недоступно</string>

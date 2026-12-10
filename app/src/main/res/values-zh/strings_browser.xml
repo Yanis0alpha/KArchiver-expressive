@@ -101,7 +101,6 @@
     <string name="browser_storage_volumes">存储卷</string>
     <string name="browser_no_volumes">未找到存储卷</string>
     <string name="browser_volumes_pinned">已固定</string>
-    <string name="browser_volumes_suggestions">快速添加</string>
     <string name="browser_pin_current">固定当前位置</string>
     <string name="browser_unpin">取消固定</string>
     <string name="browser_pinned_missing">已固定的位置不可用</string>
