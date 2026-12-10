@@ -25,7 +25,7 @@
     <string name="settings_dynamic_color_requires">Требуется Android 12 или новее</string>
     <string name="settings_custom_color">Свой цвет</string>
     <string name="settings_blur">Размытие фона</string>
-    <string name="settings_blur_subtitle">Матовое размытие плавающей панели и нижних листов</string>
+    <string name="settings_blur_subtitle">Матовое размытие плавающей панели, нижних листов и списка файлов</string>
     <string name="settings_palette_dynamic">Динамическая</string>
     <string name="settings_palette_custom">Своя</string>
     <string name="settings_seed_red">Красный</string>

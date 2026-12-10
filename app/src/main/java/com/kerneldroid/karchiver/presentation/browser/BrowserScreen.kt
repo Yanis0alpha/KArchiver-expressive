@@ -98,7 +98,10 @@ import com.kerneldroid.karchiver.presentation.components.CreateKind
 import com.kerneldroid.karchiver.presentation.components.CreateNameDialog
 import com.kerneldroid.karchiver.presentation.components.FileSearchField
 import com.kerneldroid.karchiver.presentation.components.RoundedTopScaffold
+import com.kerneldroid.karchiver.presentation.components.DecorativeM3Shapes
 import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.vibrancy
@@ -465,6 +468,37 @@ fun BrowserScreen(
                     indicator = {}
                 ) {
                     Box(Modifier.fillMaxSize()) {
+                        // Decorative M3 expressive shapes behind a frosted,
+                        // translucent file-list panel (same engine as the bar/sheet).
+                        val shapesBackdrop = rememberLayerBackdrop()
+                        val listFrost = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f)
+                        DecorativeM3Shapes(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .layerBackdrop(shapesBackdrop)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(
+                                    if (blurEnabled) {
+                                        Modifier.drawBackdrop(
+                                            backdrop = shapesBackdrop,
+                                            shape = { RoundedCornerShape(0.dp) },
+                                            shadow = null,
+                                            effects = {
+                                                vibrancy()
+                                                blur(18.dp.toPx())
+                                            },
+                                            onDrawSurface = {
+                                                drawRect(listFrost)
+                                            }
+                                        )
+                                    } else {
+                                        Modifier.background(MaterialTheme.colorScheme.surface)
+                                    }
+                                )
+                        ) {
                         val upAction: (() -> Unit)? = if (vm.canGoUp()) {
                             { vm.navigateUp() }
                         } else {
@@ -490,6 +524,7 @@ fun BrowserScreen(
                                 equalShapes = equalShapes,
                                 onSelectionChange = vm::setSelection
                             )
+                        }
                         }
                     }
                 }
